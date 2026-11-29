@@ -177,19 +177,22 @@
       <div class="w-full h-[380px] relative" id="driver-map-wrapper">
         <div id="driver-map" class="w-full h-full z-10 tactical-dark-map"></div>
 
-        <!-- Floating Action Bar (EXACTLY matching screenshot) -->
-        <div class="absolute bottom-4 left-4 right-4 bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-2xl shadow-2xl flex items-center justify-between text-xs z-[400]">
-          <div class="flex items-center space-x-2.5">
-            <span class="w-3 h-3 rounded-full bg-blue-500 animate-ping"></span>
-            <span class="font-bold text-white text-[11px] md:text-xs" id="driver-transit-step-text">Ambulance moving to pickup point...</span>
+        <!-- Floating Tactical Mission Bar (EXACTLY matching screenshot) -->
+        <div class="absolute bottom-4 left-4 right-4 bg-slate-950/95 backdrop-blur-lg border-2 border-cyan-500/70 p-3.5 rounded-2xl shadow-2xl shadow-cyan-950/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs z-[400]">
+          <div class="flex items-center space-x-3 w-full sm:w-auto">
+            <span class="w-3.5 h-3.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
+            <div>
+              <span class="text-[9px] text-cyan-300 font-mono font-bold uppercase tracking-wider block">MISSION STATUS:</span>
+              <span class="font-extrabold text-white text-xs md:text-sm tracking-wide" id="driver-transit-step-text">Ambulance moving to pickup point...</span>
+            </div>
           </div>
-          <div class="flex items-center space-x-2">
-            <button onclick="pickupPatientDriver()" id="btn-driver-pickup" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-lg transition flex items-center space-x-1.5">
-              <i class="fa-solid fa-user-plus"></i>
+          <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+            <button onclick="pickupPatientDriver()" id="btn-driver-pickup" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-950/60 transition flex items-center space-x-1.5 border border-blue-400/60 active:scale-95">
+              <i class="fa-solid fa-user-plus text-xs"></i>
               <span>+ Patient Onboard Ambulance</span>
             </button>
-            <button onclick="arriveHospitalDriver()" id="btn-driver-arrive" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-lg transition flex items-center space-x-1.5">
-              <i class="fa-solid fa-hospital-user"></i>
+            <button onclick="arriveHospitalDriver()" id="btn-driver-arrive" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-950/60 transition flex items-center space-x-1.5 border border-emerald-400/60 active:scale-95">
+              <i class="fa-solid fa-hospital-user text-xs"></i>
               <span>Arrived at Hospital</span>
             </button>
           </div>
