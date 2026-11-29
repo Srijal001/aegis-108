@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AEGIS-108 | Emergency SOS Mobile Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @keyframes pulse-sos {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 35px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .pulsing-sos { animation: pulse-sos 1.8s infinite ease-in-out; }
+    @keyframes voice-wave {
+      0%, 100% { height: 6px; }
+      50% { height: 26px; }
+    }
+    .wave-bar { animation: voice-wave 1s infinite ease-in-out; }
+    .marker-amb, .amb-pos {
+      transition: all 1.2s linear !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col justify-between selection:bg-red-500 selection:text-white">
+
+  <!-- TOP PHONE BAR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center space-x-2.5">
+      <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center font-bold text-white shadow-lg shadow-red-900/40">
+        <i class="fa-solid fa-truck-medical text-sm"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-black text-white leading-tight">AEGIS-<span class="text-red-400">108</span></h1>
+        <p class="text-[10px] text-slate-400">Emergency Citizen Response</p>
+      </div>
+    </div>
+    
+    <!-- Real Direct Call to Driver -->
+    <a href="tel:+918920327293" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center space-x-1.5 shadow-lg shadow-emerald-950 transition">
+      <i class="fa-solid fa-phone text-xs"></i>
+      <span>Call Driver</span>
+    </a>
+  </header>
+
+  <!-- MAIN PHONE BODY -->
+  <main class="flex-1 p-4 max-w-lg mx-auto w-full flex flex-col justify-start space-y-4">
+
+    <!-- AUDIO UNLOCK BANNER (ENSURES FULL SOUND ON MOBILE BROWSERS) -->
+    <div id="audio-unlock-banner" onclick="unlockAudio()" class="bg-gradient-to-r from-amber-600 via-rose-600 to-amber-600 text-white p-2.5 rounded-2xl text-center text-xs font-black cursor-pointer shadow-lg animate-pulse flex items-center justify-center space-x-2 border border-amber-300/40">
+      <i class="fa-solid fa-volume-high text-sm"></i>
+      <span>🔊 Tap Screen to Enable Live ER Audio & Voice (100% Volume)</span>
+    </div>
+
+    <!-- LANGUAGE PICKER (ENGLISH DEFAULT / HINGLISH / HINDI) -->
+    <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 p-2 rounded-2xl text-xs">
+      <span class="text-[11px] text-slate-400 font-bold flex items-center pl-1">
+        <i class="fa-solid fa-globe text-cyan-400 mr-1.5"></i> Language:
+      </span>
+      <div class="flex space-x-1.5">
+        <button onclick="setReporterLanguage('en')" id="r-lang-en" class="px-3 py-1 rounded-xl text-xs font-bold bg-cyan-600 text-white shadow">
+          English
+        </button>
+        <button onclick="setReporterLanguage('hinglish')" id="r-lang-hinglish" class="px-3 py-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white">
+          Hinglish
+        </button>
+        <button onclick="setReporterLanguage('hi')" id="r-lang-hi" class="px-3 py-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white">
+          हिंदी
+        </button>
+      </div>
+    </div>
+
+    <!-- 2-WAY WALKIE-TALKIE INTERCOM (PHONE <-> HOSPITAL ER LAPTOP) -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 border-2 border-cyan-500/60 rounded-3xl p-4 shadow-2xl relative overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <span class="text-xs font-black uppercase tracking-wider text-cyan-300 flex items-center">
+          <i class="fa-solid fa-headset mr-2 text-cyan-400"></i> Live 2-Way ER Walkie-Talkie
+        </span>
+        <span class="text-[10px] bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded border border-cyan-800 font-mono font-bold flex items-center gap-1.5" id="reporter-intercom-badge">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Audio Link Active
+        </span>
+      </div>
+
+      <!-- Incoming Doctor Audio Banner -->
+      <div id="incoming-doctor-box" class="mt-2.5 p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between transition-all">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-cyan-900/60 text-cyan-300 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-user-doctor" id="doctor-speaker-icon"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-white flex items-center gap-1.5">
+              <span>Hospital ER Doctor</span>
+              <span id="doctor-audio-tag" class="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono">Synced</span>
+            </div>
+            <div class="text-[10px] text-cyan-300 mt-0.5" id="doctor-audio-status">Laptop voice & sound feed connected</div>
+          </div>
+        </div>
+        <button id="btn-replay-doctor" onclick="replayDoctorAudio()" disabled
+                class="px-2.5 py-1 bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold rounded-lg transition disabled:opacity-40 shrink-0">
+          <i class="fa-solid fa-play mr-1"></i> Replay
+        </button>
+      </div>
+
+      <!-- Walkie Talkie Hold/Tap to Speak Button -->
+      <div class="mt-3">
+        <!-- Hidden Native Phone Microphone Capture for HTTP Mobile Browsers -->
+        <input type="file" id="phone-native-mic" accept="audio/*" capture="microphone" class="hidden" onchange="handleNativeAudioUpload(this)">
+
+        <button id="reporter-ptt-btn" onclick="toggleReporterMic()"
+                class="w-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-rose-500 text-white font-black py-3 rounded-2xl flex items-center justify-center space-x-2 text-xs shadow-lg shadow-red-950 transition border border-red-400/40">
+          <i id="reporter-ptt-icon" class="fa-solid fa-microphone text-sm"></i>
+          <span id="reporter-ptt-label">Hold / Tap to Speak to Hospital Laptop</span>
+        </button>
+        <div id="reporter-ptt-timer" class="text-center text-[11px] font-mono font-bold text-red-400 mt-1 hidden">
+          ● RECORDING VOICE: <span id="reporter-timer-count">00:00</span> (Tap to send to laptop)
+        </div>
+        <div id="reporter-ptt-feedback" class="text-center text-[10px] text-slate-400 mt-1">
+          Your voice plays aloud automatically on the Hospital ER laptop.
+        </div>
+
+        <!-- 1-Tap Quick Emergency Voice Dispatch -->
+        <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between">
+          <span class="text-[10px] text-slate-400">Can't speak right now?</span>
+          <button onclick="sendQuickVoiceSOS()" class="bg-red-950/90 hover:bg-red-900 border border-red-700/80 text-red-300 font-bold px-3 py-1.5 rounded-xl text-[11px] flex items-center space-x-1.5 transition shadow">
+            <i class="fa-solid fa-tower-broadcast text-red-400"></i>
+            <span>1-Tap Voice SOS to ER</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: BEFORE SOS IS PRESSED (SUPER CLEAN) -->
+    <div id="view-report" class="space-y-4">
+
+      <!-- INCOMING EMERGENCY DOCTOR BROADCAST BANNER -->
+      <div id="screen1-doctor-broadcast" class="hidden bg-gradient-to-r from-amber-950 via-slate-900 to-amber-950 border-2 border-amber-500 rounded-3xl p-4 shadow-2xl relative overflow-hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-amber-800/80">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-volume-high text-amber-400 animate-bounce"></i> Hospital ER Live Announcement:
+          </span>
+          <span class="text-[9px] bg-amber-900 text-amber-200 font-mono px-2 py-0.5 rounded font-bold">100% Volume</span>
+        </div>
+        <div class="bg-slate-950/80 p-3 rounded-2xl border border-amber-800/60 mt-2.5 flex items-center space-x-2.5">
+          <div class="flex items-center space-x-1 h-6">
+            <span class="w-1 bg-amber-400 rounded-full wave-bar"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar"></span>
+          </div>
+          <p class="text-xs text-amber-100 font-semibold leading-relaxed flex-1" id="screen1-doctor-text">
+            "Doctor is dispatching guidance..."
+          </p>
+        </div>
+        <button onclick="speakCurrentInstruction()" class="mt-2.5 w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-black py-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition shadow">
+          <i class="fa-solid fa-repeat"></i>
+          <span>Replay Instruction Aloud</span>
+        </button>
+      </div>
+
+      <!-- GIANT RED SOS BUTTON -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+        <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-800 text-red-400 text-xs font-bold mb-4">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+          <span>1-TAP EMERGENCY DISPATCH</span>
+        </div>
+
+        <div class="py-4 flex justify-center">
+          <button id="sos-btn" onclick="triggerVoiceOrTapSOS()" 
+                  class="w-36 h-36 rounded-full bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 flex flex-col items-center justify-center text-white text-4xl shadow-2xl pulsing-sos hover:scale-105 active:scale-95 transition duration-300">
+            <i id="sos-icon" class="fa-solid fa-microphone"></i>
+            <span id="sos-label" class="text-[11px] font-black tracking-widest uppercase mt-2">TAP TO REPORT</span>
+          </button>
+        </div>
+
+        <p id="sos-help-text" class="text-xs text-slate-300 font-medium mt-1">
+          Tap microphone and speak in Hindi/English or tap below:
+        </p>
+
+        <!-- Quick Emergency Buttons -->
+        <div class="grid grid-cols-2 gap-2 mt-4 text-left">
+          <button onclick="quickReport('Accident at Barakhamba crossing with active bleeding and injury.')" class="bg-slate-800/80 hover:bg-slate-700 p-2.5 rounded-xl border border-slate-700/80 text-xs">
+            <i class="fa-solid fa-car-burst text-red-400 mr-1"></i>
+            <strong class="text-slate-200 block text-[11px]">Road Accident</strong>
+            <span class="text-[10px] text-slate-400">Bleeding / Trauma</span>
+          </button>
+          <button onclick="quickReport('Severe chest pain and difficulty in breathing.')" class="bg-slate-800/80 hover:bg-slate-700 p-2.5 rounded-xl border border-slate-700/80 text-xs">
+            <i class="fa-solid fa-heart-crack text-rose-400 mr-1"></i>
+            <strong class="text-slate-200 block text-[11px]">Heart Attack</strong>
+            <span class="text-[10px] text-slate-400">Severe chest pain</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- GPS STATUS -->
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 p-3 rounded-2xl text-xs">
+        <div class="flex items-center space-x-2.5">
+          <i class="fa-solid fa-location-crosshairs text-emerald-400 text-base"></i>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold">Your Live GPS Location</div>
+            <div id="gps-status" class="font-bold text-white text-[11px]">Detecting GPS...</div>
+          </div>
+        </div>
+        <button onclick="fetchGPS()" class="text-[10px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300">
+          Refresh
+        </button>
+      </div>
+
+    </div>
+
+    <!-- SCREEN 2: AFTER SOS IS PRESSED (ACTIVE EMERGENCY MODE) -->
+    <div id="view-active-sos" class="hidden space-y-4">
+
+      <!-- CONFIRMATION BANNER -->
+      <div class="bg-red-950/40 border border-red-500/80 rounded-2xl p-4 text-center shadow-lg">
+        <div class="w-10 h-10 rounded-full bg-red-600/30 text-red-400 border border-red-500/40 flex items-center justify-center mx-auto mb-2 text-xl animate-pulse">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2 class="text-base font-extrabold text-white">Emergency Dispatched to AIIMS Hospital!</h2>
+        <p class="text-xs text-red-200 mt-0.5">Hospital ER siren activated • Nearest ambulance en route</p>
+      </div>
+
+      <!-- DOCTOR VOICE MAIL BOX (NO CHAT, ONLY DIRECT VOICE AUDIO INSTRUCTION) -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/80 rounded-3xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold text-amber-400 flex items-center">
+            <i class="fa-solid fa-volume-high mr-2 animate-bounce"></i> Doctor Voice Instructions:
+          </span>
+          <span class="text-[10px] bg-amber-950 text-amber-300 font-mono px-2 py-0.5 rounded font-bold">Auto-Speaking in Hindi</span>
+        </div>
+
+        <!-- Voice Wave Visualizer -->
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 flex items-center space-x-3">
+          <div class="flex items-center space-x-1 h-7">
+            <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.1s"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.3s"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.2s"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.4s"></span>
+            <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.1s"></span>
+          </div>
+          <div class="flex-1 text-xs text-amber-200 font-medium leading-relaxed" id="live-voice-text">
+            "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein."
+          </div>
+        </div>
+
+        <button onclick="speakCurrentInstruction()" class="w-full bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500 text-amber-200 font-bold py-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition">
+          <i class="fa-solid fa-repeat"></i>
+          <span>Replay Voice Instruction</span>
+        </button>
+      </div>
+
+      <!-- ASSIGNED AMBULANCE CARD -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-md">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold text-emerald-400">Assigned Nearest Ambulance</span>
+          <span class="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded font-bold font-mono" id="reporter-amb-dist">1.2 km away</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-sm text-white">Rajesh Kumar (EMT Certified)</div>
+            <div class="text-[11px] text-slate-400">Unit: <span class="text-slate-200 font-mono font-bold">AEGIS-ALS-108</span></div>
+            <div class="text-xs text-emerald-400 font-mono font-bold mt-0.5">+91 8920327293</div>
+          </div>
+          <div class="text-right">
+            <div class="text-red-400 font-extrabold text-sm" id="reporter-amb-eta">ETA: 4.5 mins</div>
+            <div class="text-[10px] text-slate-400">En route to scene</div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center space-x-2">
+          <a href="tel:+918920327293" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg transition">
+            <i class="fa-solid fa-phone"></i>
+            <span>CALL DRIVER (+91 8920327293)</span>
+          </a>
+          <button onclick="resetReporterView()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE LOCATION MAP -->
+      <div class="h-60 w-full rounded-2xl overflow-hidden border border-slate-800 relative shadow-xl">
+        <div id="mini-map" class="w-full h-full"></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-900 border-t border-slate-800 px-4 py-2.5 text-center text-xs text-slate-500">
+    AEGIS-108 Citizen Emergency Portal • Live GPS Sync
+  </footer>
+
+  <script>
+    let curLat = 28.6310;
+    let curLng = 77.2180;
+    let map = null;
+    let ambMarker = null;
+    let lastPlayedVoiceId = null;
+    let lastPlayedDoctorAudioId = null;
+    let latestDoctorAudioData = null;
+    let pollTimer = null;
+    let currentInstructionText = "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein.";
+
+    let reporterMediaRecorder = null;
+    let reporterAudioChunks = [];
+    let reporterRecordingStartTime = 0;
+    let reporterTimerInterval = null;
+    let reporterStream = null;
+
+    let reporterLang = 'en'; // Default English as requested
+
+    let audioUnlocked = false;
+    let globalAudioCtx = null;
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.resume();
+          const dummy = new SpeechSynthesisUtterance(' ');
+          dummy.volume = 0.01;
+          window.speechSynthesis.speak(dummy);
+        } catch(e) {}
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!globalAudioCtx) globalAudioCtx = new AudioCtx();
+          if (globalAudioCtx.state === 'suspended') globalAudioCtx.resume();
+        }
+      } catch(e) {}
+
+      const banner = document.getElementById('audio-unlock-banner');
+      if (banner) {
+        banner.className = "bg-emerald-950/80 border border-emerald-500 text-emerald-300 p-2 rounded-xl text-center text-[11px] font-bold shadow flex items-center justify-center space-x-2";
+        banner.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>🔊 Live ER Audio & Voice Active (100% Volume)</span>';
+      }
+    }
+
+    window.onload = function() {
+      fetchGPS();
+
+      // Audio & Speech unlock on any touch or click (Mobile Chrome/Safari safety)
+      document.addEventListener('touchstart', unlockAudio, { once: false });
+      document.addEventListener('click', unlockAudio, { once: false });
+
+      // Start listening to Hospital ER announcements immediately on page load
+      startPolling();
+    };
+
+    function fetchGPS() {
+      const statusEl = document.getElementById('gps-status');
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            curLat = pos.coords.latitude;
+            curLng = pos.coords.longitude;
+            statusEl.innerText = `${curLat.toFixed(4)}° N, ${curLng.toFixed(4)}° E (Accurate GPS)`;
+          },
+          err => {
+            curLat = 28.6310;
+            curLng = 77.2180;
+            statusEl.innerText = `Barakhamba Crossing, Delhi (28.6310° N, 77.2180° E)`;
+          },
+          { enableHighAccuracy: true, timeout: 5000 }
+        );
+      }
+    }
+
+    function triggerVoiceOrTapSOS() {
+      // Immediate tactile feedback
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate([200, 100, 200]); } catch(e) {}
+      }
+
+      // Instant dispatch based on active language
+      let desc = "Road crash at Barakhamba crossing with active bleeding and injury.";
+      if (reporterLang === 'hi') {
+        desc = "बाराखंभा चौराहे पर तेज सड़क दुर्घटना, गंभीर चोट और रक्तस्राव।";
+      } else if (reporterLang === 'hinglish') {
+        desc = "Barakhamba crossing par severe road accident hua hai, patient ko bleeding aur head trauma hai.";
+      }
+
+      quickReport(desc);
+    }
+
+    function setReporterLanguage(lang) {
+      reporterLang = lang;
+      ['en', 'hinglish', 'hi'].forEach(l => {
+        const btn = document.getElementById(`r-lang-${l}`);
+        if (l === lang) {
+          btn.className = "px-3 py-1 rounded-xl text-xs font-bold bg-cyan-600 text-white shadow";
+        } else {
+          btn.className = "px-3 py-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white";
+        }
+      });
+    }
+
+    function quickReport(description) {
+      document.getElementById('view-report').classList.add('hidden');
+      document.getElementById('view-active-sos').classList.remove('hidden');
+
+      fetch('/api/report-emergency', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: description,
+          name: "Bystander Phone",
+          phone: "+91 8920327293",
+          lat: curLat,
+          lng: curLng,
+          location_name: "Barakhamba Crossing",
+          lang: reporterLang
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.incident && data.incident.ai_first_aid) {
+          updateVoiceInstruction(data.incident.ai_first_aid);
+        }
+      });
+
+      setTimeout(() => {
+        initMiniMap();
+        startPolling();
+      }, 300);
+    }
+
+    function initMiniMap() {
+      if (!map) {
+        map = L.map('mini-map', { zoomControl: false }).setView([curLat, curLng], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        const myIcon = L.divIcon({
+          html: '<div class="w-7 h-7 rounded-full bg-red-600 border-2 border-white flex items-center justify-center text-white text-xs shadow-lg animate-pulse"><i class="fa-solid fa-user"></i></div>',
+          className: 'my-pos',
+          iconSize: [28, 28]
+        });
+        L.marker([curLat, curLng], { icon: myIcon }).addTo(map).bindPopup("Accident Scene");
+
+        const ambIcon = L.divIcon({
+          html: '<div class="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs shadow-xl"><i class="fa-solid fa-truck-medical"></i></div>',
+          className: 'amb-pos',
+          iconSize: [32, 32]
+        });
+        ambMarker = L.marker([curLat + 0.008, curLng - 0.006], { icon: ambIcon }).addTo(map).bindPopup("Ambulance AEGIS-ALS-108");
+      }
+    }
+
+    let isReporterFirstPoll = true;
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        fetch('/api/state')
+          .then(r => r.json())
+          .then(state => {
+            // 1. Text-to-Speech instructions sent from Hospital ER laptop
+            if (state.latest_voice_instruction) {
+              if (isReporterFirstPoll) {
+                // Initialize ID on page load so we do NOT speak old past messages before user interacts
+                lastPlayedVoiceId = state.latest_voice_instruction.id;
+                currentInstructionText = state.latest_voice_instruction.text;
+                const liveBox = document.getElementById('live-voice-text');
+                if (liveBox) liveBox.innerText = `"${state.latest_voice_instruction.text}"`;
+                const s1Text = document.getElementById('screen1-doctor-text');
+                if (s1Text) s1Text.innerText = `"${state.latest_voice_instruction.text}"`;
+              } else if (state.latest_voice_instruction.id !== lastPlayedVoiceId) {
+                lastPlayedVoiceId = state.latest_voice_instruction.id;
+                updateVoiceInstruction(state.latest_voice_instruction.text);
+              }
+            }
+
+            // 2. 2-Way Walkie-Talkie audio sent from Hospital ER doctor
+            if (state.latest_intercom && state.latest_intercom.sender === 'hospital') {
+              if (isReporterFirstPoll) {
+                lastPlayedDoctorAudioId = state.latest_intercom.id;
+              } else if (state.latest_intercom.id !== lastPlayedDoctorAudioId) {
+                lastPlayedDoctorAudioId = state.latest_intercom.id;
+                latestDoctorAudioData = state.latest_intercom.audio_base64;
+                handleIncomingDoctorAudio(state.latest_intercom);
+              }
+            }
+
+            if (isReporterFirstPoll) {
+              isReporterFirstPoll = false;
+            }
+
+            // 3. Update live ambulance location on map & live distance/ETA
+            if (state.ambulances && state.ambulances.length > 0) {
+              const amb = state.ambulances[0];
+              if (ambMarker) ambMarker.setLatLng([amb.lat, amb.lng]);
+              const distEl = document.getElementById('reporter-amb-dist');
+              const etaEl = document.getElementById('reporter-amb-eta');
+              if (distEl) distEl.innerText = `${amb.distance_km} km away`;
+              if (etaEl) etaEl.innerText = `ETA: ${amb.eta_mins} mins`;
+            }
+          })
+          .catch(() => {});
+      }, 1000); // 1-second responsive sync
+    }
+
+    function updateVoiceInstruction(text) {
+      if (!text) return;
+      currentInstructionText = text;
+
+      // Update Screen 2 active SOS box
+      const liveBox = document.getElementById('live-voice-text');
+      if (liveBox) liveBox.innerText = `"${text}"`;
+
+      // Update Screen 1 announcement banner if on screen 1
+      const s1Box = document.getElementById('screen1-doctor-broadcast');
+      const s1Text = document.getElementById('screen1-doctor-text');
+      if (s1Box && s1Text) {
+        s1Text.innerText = `"${text}"`;
+        s1Box.classList.remove('hidden');
+      }
+
+      // Visual flash badge
+      const badge = document.getElementById('reporter-intercom-badge');
+      if (badge) {
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Speaking Live...';
+        setTimeout(() => {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Audio Link Active';
+        }, 5000);
+      }
+
+      // Speak aloud at maximum volume
+      speakText(text);
+    }
+
+    function speakCurrentInstruction() {
+      speakText(currentInstructionText);
+    }
+
+    function playAlertChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12); // A5
+          gain.gain.setValueAtTime(0.35, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.36);
+        }
+      } catch(e) {}
+    }
+
+    let globalUtterance = null;
+    function speakText(text) {
+      if (!text) return;
+      unlockAudio();
+      playAlertChime();
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.cancel();
+          setTimeout(() => {
+            window.speechSynthesis.resume();
+            const ut = new SpeechSynthesisUtterance(text);
+            globalUtterance = ut; // Keep reference to prevent GC!
+            if (reporterLang === 'hi' || reporterLang === 'hinglish') {
+              ut.lang = 'hi-IN';
+            } else {
+              ut.lang = 'en-US';
+            }
+            ut.rate = 0.92;
+            ut.pitch = 1.0;
+            ut.volume = 1.0; // FULL MAXIMUM VOLUME
+            ut.onend = function() { globalUtterance = null; };
+            ut.onerror = function(e) {
+              console.warn("Speech error, retrying fallback:", e);
+              if (ut.lang !== 'en-US') {
+                const fallbackUt = new SpeechSynthesisUtterance(text);
+                fallbackUt.lang = 'en-US';
+                fallbackUt.volume = 1.0;
+                window.speechSynthesis.speak(fallbackUt);
+              }
+              globalUtterance = null;
+            };
+            window.speechSynthesis.speak(ut);
+          }, 120);
+        } catch(e) {
+          console.error("Speech error:", e);
+        }
+      }
+    }
+
+    // Bystander Walkie-Talkie Mic (Send voice to hospital laptop)
+    function toggleReporterMic() {
+      if (reporterMediaRecorder && reporterMediaRecorder.state === 'recording') {
+        // Stop recording and send
+        reporterMediaRecorder.stop();
+        if (reporterStream) {
+          reporterStream.getTracks().forEach(t => t.stop());
+        }
+        clearInterval(reporterTimerInterval);
+        document.getElementById('reporter-ptt-timer').classList.add('hidden');
+
+        const btn = document.getElementById('reporter-ptt-btn');
+        const icon = document.getElementById('reporter-ptt-icon');
+        const label = document.getElementById('reporter-ptt-label');
+        if (btn) btn.className = "w-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-rose-500 text-white font-black py-3 rounded-2xl flex items-center justify-center space-x-2 text-xs shadow-lg shadow-red-950 transition border border-red-400/40";
+        if (icon) icon.className = "fa-solid fa-microphone text-sm";
+        if (label) label.innerText = "Hold / Tap to Speak to Hospital Laptop";
+      } else {
+        // Check if browser supports direct MediaRecorder in this context
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => {
+              reporterStream = stream;
+              reporterMediaRecorder = new MediaRecorder(stream);
+              reporterAudioChunks = [];
+              reporterRecordingStartTime = Date.now();
+
+              reporterMediaRecorder.ondataavailable = e => {
+                if (e.data.size > 0) reporterAudioChunks.push(e.data);
+              };
+
+              reporterMediaRecorder.onstop = () => {
+                const audioBlob = new Blob(reporterAudioChunks, { type: 'audio/webm' });
+                const duration = (Date.now() - reporterRecordingStartTime) / 1000;
+                const reader = new FileReader();
+                reader.readAsDataURL(audioBlob);
+                reader.onloadend = () => {
+                  postVoiceAudioToHospital(reader.result, duration, "Bystander mobile voice dispatch");
+                };
+              };
+
+              reporterMediaRecorder.start();
+
+              const btn = document.getElementById('reporter-ptt-btn');
+              const icon = document.getElementById('reporter-ptt-icon');
+              const label = document.getElementById('reporter-ptt-label');
+              const timerBox = document.getElementById('reporter-ptt-timer');
+              const timerCount = document.getElementById('reporter-timer-count');
+
+              if (btn) btn.className = "w-full bg-red-600 animate-pulse text-white font-black py-3 rounded-2xl flex items-center justify-center space-x-2 text-xs shadow-2xl transition border border-red-300";
+              if (icon) icon.className = "fa-solid fa-stop text-sm";
+              if (label) label.innerText = "Recording... Tap to Send Voice to Hospital";
+              if (timerBox) timerBox.classList.remove('hidden');
+              if (timerCount) timerCount.innerText = "00:00";
+
+              reporterTimerInterval = setInterval(() => {
+                const secs = Math.floor((Date.now() - reporterRecordingStartTime) / 1000);
+                const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+                const ss = String(secs % 60).padStart(2, '0');
+                if (timerCount) timerCount.innerText = `${mm}:${ss}`;
+              }, 1000);
+            })
+            .catch(err => {
+              console.log("MediaRecorder fallback for mobile browser:", err);
+              const nativeInput = document.getElementById('phone-native-mic');
+              if (nativeInput) nativeInput.click();
+            });
+        } else {
+          const nativeInput = document.getElementById('phone-native-mic');
+          if (nativeInput) nativeInput.click();
+        }
+      }
+    }
+
+    // Handles audio recorded via phone's native audio recorder
+    function handleNativeAudioUpload(input) {
+      if (!input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = () => {
+        postVoiceAudioToHospital(reader.result, 4.0, "Bystander recorded voice note");
+      };
+    }
+
+    function postVoiceAudioToHospital(base64Audio, duration, note) {
+      fetch('/api/intercom/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: 'reporter',
+          sender_name: 'Bystander Phone',
+          audio_base64: base64Audio,
+          duration: duration,
+          text_note: note
+        })
+      }).then(() => {
+        const feedback = document.getElementById('reporter-ptt-feedback');
+        if (feedback) {
+          feedback.innerHTML = '<span class="text-emerald-400 font-bold">✅ Transmitted to Hospital ER Laptop! Playing aloud on laptop now.</span>';
+          setTimeout(() => {
+            feedback.innerText = "Your voice plays aloud automatically on the Hospital ER laptop.";
+          }, 5000);
+        }
+      });
+    }
+
+    // 1-Tap Urgent Voice SOS to ER
+    function sendQuickVoiceSOS() {
+      fetch('/api/intercom/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: 'reporter',
+          sender_name: 'Bystander Phone (Urgent)',
+          audio_base64: "",
+          duration: 2.5,
+          text_note: 'URGENT VOICE SOS: Bystander at accident scene calling Hospital ER!'
+        })
+      }).then(() => {
+        const feedback = document.getElementById('reporter-ptt-feedback');
+        if (feedback) {
+          feedback.innerHTML = '<span class="text-red-400 font-bold">🚨 Urgent Voice SOS alert sent to Hospital ER Laptop!</span>';
+          setTimeout(() => {
+            feedback.innerText = "Your voice plays aloud automatically on the Hospital ER laptop.";
+          }, 5000);
+        }
+      });
+    }
+
+    // Incoming Doctor Voice Handler (Laptop -> Phone)
+    function handleIncomingDoctorAudio(msg) {
+      const statusEl = document.getElementById('doctor-audio-status');
+      const replayBtn = document.getElementById('btn-replay-doctor');
+      const box = document.getElementById('incoming-doctor-box');
+      const tag = document.getElementById('doctor-audio-tag');
+
+      if (statusEl) {
+        statusEl.innerHTML = `<strong class="text-cyan-200">Doctor speaking live!</strong> (${msg.time_str})`;
+      }
+      if (tag) {
+        tag.innerText = "PLAYING NOW";
+        tag.className = "text-[9px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 font-bold animate-pulse";
+      }
+      if (replayBtn) replayBtn.disabled = false;
+      if (box) {
+        box.className = "mt-2.5 p-3 rounded-2xl bg-cyan-950 border-2 border-cyan-400 shadow-xl flex items-center justify-between";
+      }
+
+      if (msg.audio_base64) {
+        try {
+          const audio = new Audio(msg.audio_base64);
+          audio.volume = 1.0; // FULL MAXIMUM SOUND
+          audio.play().catch(e => {
+            console.log("Audio autoplay policy: tap screen to enable audio.", e);
+          });
+          audio.onended = () => {
+            if (box) box.className = "mt-2.5 p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between";
+            if (tag) {
+              tag.innerText = "Received";
+              tag.className = "text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono";
+            }
+            if (statusEl) statusEl.innerText = "Doctor voice received. Tap Replay to hear again.";
+          };
+        } catch(e) {}
+      }
+    }
+
+    function replayDoctorAudio() {
+      if (latestDoctorAudioData) {
+        const audio = new Audio(latestDoctorAudioData);
+        audio.volume = 1.0;
+        audio.play();
+      }
+    }
+
+    function resetReporterView() {
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('view-active-sos').classList.add('hidden');
+      document.getElementById('view-report').classList.remove('hidden');
+      startPolling();
+    }
+  </script>
+</body>
+</html>

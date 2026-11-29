@@ -1,0 +1,681 @@
+import http.server
+import json
+import urllib.request
+import urllib.parse
+import os
+import sys
+import time
+import uuid
+import socket
+import threading
+
+PORT = 3000
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PUBLIC_DIR = os.path.join(BASE_DIR, "public")
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+
+def get_local_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(0.3)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        if ip and not ip.startswith("127."):
+            return ip
+    except Exception:
+        pass
+
+    try:
+        hostname = socket.gethostname()
+        for ip in socket.gethostbyname_ex(hostname)[2]:
+            if not ip.startswith("127."):
+                return ip
+    except Exception:
+        pass
+
+    return "10.112.230.188"
+
+LOCAL_IP = get_local_ip()
+
+# In-Memory Database for AEGIS-108
+DB = {
+    "hospitals": [
+        {
+            "id": "hosp-aiims",
+            "name": "AIIMS Apex Trauma Center",
+            "type": "Level-1 Super Speciality Trauma",
+            "lat": 28.5672,
+            "lng": 77.2100,
+            "distance_km": 3.8,
+            "eta_mins": 6.5,
+            "icu_available": 5,
+            "icu_total": 50,
+            "ventilators_free": 3,
+            "blood_o_neg": 8,
+            "match_score": 98,
+            "phone": "+91 11 2658 8500",
+            "tag": "RECOMMENDED (Level-1 Trauma)"
+        },
+        {
+            "id": "hosp-safdarjung",
+            "name": "Safdarjung Hospital Emergency",
+            "type": "Multi-Speciality Govt Hospital",
+            "lat": 28.5710,
+            "lng": 77.2070,
+            "distance_km": 4.1,
+            "eta_mins": 7.2,
+            "icu_available": 2,
+            "icu_total": 60,
+            "ventilators_free": 1,
+            "blood_o_neg": 3,
+            "match_score": 82,
+            "phone": "+91 11 2616 5060",
+            "tag": "Govt High Capacity"
+        },
+        {
+            "id": "hosp-moolchand",
+            "name": "Moolchand Medcity Super Speciality",
+            "type": "Private Super Speciality",
+            "lat": 28.5680,
+            "lng": 77.2340,
+            "distance_km": 5.4,
+            "eta_mins": 9.0,
+            "icu_available": 4,
+            "icu_total": 35,
+            "ventilators_free": 2,
+            "blood_o_neg": 4,
+            "match_score": 75,
+            "phone": "+91 11 4200 0000",
+            "tag": "Private Super Speciality"
+        },
+        {
+            "id": "hosp-max",
+            "name": "Max Super Speciality Hospital Saket",
+            "type": "Tertiary Care & Neuro Center",
+            "lat": 28.5280,
+            "lng": 77.2110,
+            "distance_km": 8.2,
+            "eta_mins": 13.5,
+            "icu_available": 6,
+            "icu_total": 45,
+            "ventilators_free": 4,
+            "blood_o_neg": 5,
+            "match_score": 71,
+            "phone": "+91 11 2651 5050",
+            "tag": "Farther (Saket Zone)"
+        },
+        {
+            "id": "hosp-cityclinic",
+            "name": "City Care Polyclinic (Nearest)",
+            "type": "Local Nursing Home",
+            "lat": 28.6250,
+            "lng": 77.2120,
+            "distance_km": 1.1,
+            "eta_mins": 2.2,
+            "icu_available": 0,
+            "icu_total": 4,
+            "ventilators_free": 0,
+            "blood_o_neg": 0,
+            "match_score": 25,
+            "phone": "+91 11 2334 1122",
+            "tag": "REJECTED BY AI (No ICU/OT)"
+        }
+    ],
+    "ambulances": [
+        {
+            "id": "amb-01",
+            "call_sign": "AEGIS-ALS-108",
+            "type": "Advanced Life Support (ICU on Wheels)",
+            "driver_name": "Rajesh Kumar (EMT Certified)",
+            "phone": "+91 8920327293",
+            "status": "available",
+            "lat": 28.6210,
+            "lng": 77.2140,
+            "distance_km": 1.2,
+            "rank": "NEAREST (1.2 km away)",
+            "current_incident_id": None,
+            "target_hospital_id": "hosp-aiims",
+            "patient_onboard": False,
+            "vitals": {"hr": 118, "spo2": 91, "bp": "95/60", "resp": 24, "ecg": "Sinus Tachycardia"}
+        },
+        {
+            "id": "amb-02",
+            "call_sign": "AEGIS-ALS-104",
+            "type": "Advanced Life Support (ALS)",
+            "driver_name": "Vikram Singh",
+            "phone": "+91 8920327293",
+            "status": "available",
+            "lat": 28.6050,
+            "lng": 77.2190,
+            "distance_km": 2.8,
+            "rank": "2nd Nearest (2.8 km away)",
+            "current_incident_id": None,
+            "target_hospital_id": "hosp-aiims",
+            "patient_onboard": False,
+            "vitals": {"hr": 80, "spo2": 98, "bp": "118/78", "resp": 18, "ecg": "Normal"}
+        },
+        {
+            "id": "amb-03",
+            "call_sign": "AEGIS-BLS-201",
+            "type": "Basic Life Support (BLS)",
+            "driver_name": "Amit Sharma",
+            "phone": "+91 8920327293",
+            "status": "available",
+            "lat": 28.5880,
+            "lng": 77.2310,
+            "distance_km": 4.5,
+            "rank": "Farther (4.5 km away)",
+            "current_incident_id": None,
+            "target_hospital_id": "hosp-aiims",
+            "patient_onboard": False,
+            "vitals": {"hr": 78, "spo2": 99, "bp": "122/82", "resp": 16, "ecg": "Normal"}
+        },
+        {
+            "id": "amb-04",
+            "call_sign": "AEGIS-BLS-305",
+            "type": "Basic Life Support (BLS)",
+            "driver_name": "Sunil Verma",
+            "phone": "+91 8920327293",
+            "status": "busy",
+            "lat": 28.5500,
+            "lng": 77.2400,
+            "distance_km": 7.4,
+            "rank": "Farthest (7.4 km - Busy)",
+            "current_incident_id": None,
+            "target_hospital_id": "hosp-aiims",
+            "patient_onboard": False,
+            "vitals": {"hr": 82, "spo2": 97, "bp": "125/85", "resp": 18, "ecg": "Normal"}
+        }
+    ],
+    "incidents": [],
+    "latest_voice_instruction": None,
+    "last_alert": None,
+    "last_alert_id": None,
+    "intercom_messages": [],
+    "latest_intercom": None
+}
+
+def analyze_with_ai(description, lang="en"):
+    severity = "CRITICAL"
+    severity_score = 9
+    category = "Emergency Trauma / Accident"
+    ai_summary = "High-priority accident reported. Immediate ALS dispatch and Level-1 Trauma OT reservation recommended."
+    
+    first_aid_en = "Keep the patient completely calm and keep head and spine stable. Apply direct, firm pressure on bleeding with a clean cloth. Do not give any water."
+    first_aid_hinglish = "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein. Paani bilkul mat pilayein."
+    first_aid_hi = "रोगी को बिल्कुल शांत और स्थिर रखें। सिर और रीढ़ को न हिलाएं। खून बहने वाली जगह पर साफ कपड़े से लगातार दबाव बनाएं।"
+    
+    er_prep = ["Trauma Bay 1 ready with suction & crash cart", "Neurosurgeon on standby (CT scan cleared)", "2 units O-Negative PRBC blood", "C-Spine immobilization collar"]
+
+    desc_lower = str(description).lower()
+    if any(k in desc_lower for k in ["heart", "chest", "dil", "seena", "breathing", "saans", "pain", "attack", "cardiac"]):
+        category = "Acute Coronary / Cardiac Arrest"
+        severity = "CRITICAL"
+        severity_score = 10
+        ai_summary = "Suspected acute myocardial infarction / cardiac arrest. Immediate defibrillator & oxygen readiness required."
+        first_aid_en = "Seat patient in comfortable upright position and loosen tight clothing. If unconscious and not breathing, begin firm, continuous chest CPR immediately."
+        first_aid_hinglish = "Patient ko aaram se bitha dein aur tight kapde dheele karein. Agar behosh hon aur saans na chale toh dono haathon se seene par tez CPR dabayein."
+        first_aid_hi = "रोगी को आराम से बैठाएं और कपड़े ढीले करें। यदि सांस बंद हो तो तुरंत सीने पर दोनों हाथों से तेज सीपीआर शुरू करें।"
+        er_prep = ["Cath Lab emergency activation", "ECG machine at reception bay", "Defibrillator & crash cart ready", "On-call Cardiologist alert"]
+    elif any(k in desc_lower for k in ["burn", "aag", "fire", "jal"]):
+        category = "Severe Thermal Burn"
+        severity = "HIGH"
+        severity_score = 8
+        ai_summary = "Thermal burn emergency. Sterile dressing and fluid resuscitation protocol activated."
+        first_aid_en = "Cool the burn with plain, cool running water. Do not forcefully remove stuck clothing and never apply oil or ointments."
+        first_aid_hinglish = "Jale huye hisse par sadha thanda paani dalein. Chipke huye kapde zabardasti na hatayein aur koi tel ya haldi mat lagayein."
+        first_aid_hi = "जले हुए अंग पर ठंडा साफ पानी डालें। चिपके हुए कपड़ों को न खींचे और कोई तेल या मरहम न लगाएं।"
+        er_prep = ["Burn dressing cart ready", "Warm IV fluids on standby", "Analgesia ready"]
+    elif any(k in desc_lower for k in ["unconscious", "behosh", "faint", "chok"]):
+        category = "Unconscious / Airway Obstruction"
+        severity = "CRITICAL"
+        severity_score = 10
+        ai_summary = "Unconscious patient reported with compromised airway. Emergency intubation & ICU bay prioritized."
+        first_aid_en = "Check if patient is breathing. Turn patient onto their side in recovery position to clear airway. Do not give any liquids."
+        first_aid_hinglish = "Dekhein patient saans le rahe hain ya nahi. Unhe karwat dila kar side me litayein taaki saans nali saaf rahe. Paani bilkul mat pilayein."
+        first_aid_hi = "देखें रोगी सांस ले रहे हैं या नहीं। उन्हें करवट दिलाकर लिटाएं ताकि सांस नली खुली रहे। कोई तरल पदार्थ न दें।"
+        er_prep = ["Rapid sequence intubation kit", "Suction apparatus on standby", "ICU Ventilator bed reserved"]
+
+    return severity, severity_score, category, ai_summary, first_aid_en, first_aid_hinglish, first_aid_hi, er_prep
+
+class AegisRouter(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=PUBLIC_DIR, **kwargs)
+
+    def log_message(self, format, *args):
+        # Clean logging
+        sys.stdout.write(f"[{time.strftime('%H:%M:%S')}] {args[0]} {args[1]}\n")
+        sys.stdout.flush()
+
+    def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        path = url.path
+
+        if path in ["/", "/index.html"]:
+            self.serve_file("index.html", "text/html")
+            return
+        elif path in ["/hospital", "/hospital/"]:
+            self.serve_file("hospital.html", "text/html")
+            return
+        elif path in ["/driver", "/driver/"]:
+            self.serve_file("driver.html", "text/html")
+            return
+        elif path in ["/report", "/report/", "/sos", "/phone"]:
+            self.serve_file("reporter.html", "text/html")
+            return
+
+        if path == "/api/network-info":
+            current_ip = get_local_ip()
+            self.send_json(200, {
+                "local_ip": current_ip,
+                "port": PORT,
+                "mobile_url": f"http://{current_ip}:{PORT}/report"
+            })
+            return
+
+        elif path == "/api/state":
+            self.send_json(200, {
+                "hospitals": DB["hospitals"],
+                "ambulances": DB["ambulances"],
+                "incidents": DB["incidents"],
+                "latest_voice_instruction": DB["latest_voice_instruction"],
+                "latest_intercom": DB["latest_intercom"],
+                "intercom_messages": DB["intercom_messages"][-12:],
+                "last_alert": DB["last_alert"],
+                "last_alert_id": DB["last_alert_id"],
+                "server_time": time.time(),
+                "local_ip": get_local_ip()
+            })
+            return
+
+        elif path == "/api/intercom/latest":
+            self.send_json(200, {
+                "latest_intercom": DB["latest_intercom"],
+                "intercom_messages": DB["intercom_messages"][-12:]
+            })
+            return
+
+        elif path == "/api/ambulances":
+            self.send_json(200, DB["ambulances"])
+            return
+
+        elif path == "/api/hospitals":
+            self.send_json(200, DB["hospitals"])
+            return
+
+        elif path.startswith("/api/incident/"):
+            inc_id = path.split("/")[-1]
+            inc = next((i for i in DB["incidents"] if i["id"] == inc_id), None)
+            if inc:
+                self.send_json(200, inc)
+            else:
+                self.send_json(404, {"error": "Incident not found"})
+            return
+
+        super().do_GET()
+
+    def do_POST(self):
+        url = urllib.parse.urlparse(self.path)
+        path = url.path
+        length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(length) if length > 0 else b"{}"
+        data = {}
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except Exception:
+            data = {}
+
+        # 1. PHONE SOS TRIGGER
+        if path == "/api/report-emergency":
+            inc_id = "AEGIS-" + str(uuid.uuid4())[:4].upper()
+            description = data.get("description", "Emergency SOS triggered from smartphone")
+            reporter_name = data.get("name", "Smartphone Caller")
+            reporter_phone = data.get("phone", "+91 8920327293")
+            lat = float(data.get("lat", 28.6310))
+            lng = float(data.get("lng", 77.2180))
+            loc_name = data.get("location_name", "Barakhamba Crossing, Outer Circle")
+
+            lang = data.get("lang", "en")
+            severity, severity_score, category, ai_summary, first_aid_en, first_aid_hinglish, first_aid_hi, er_prep = analyze_with_ai(description, lang)
+
+            chosen_first_aid = first_aid_en
+            if lang == "hi":
+                chosen_first_aid = first_aid_hi
+            elif lang == "hinglish":
+                chosen_first_aid = first_aid_hinglish
+
+            new_incident = {
+                "id": inc_id,
+                "timestamp": time.time(),
+                "time_formatted": "Just now",
+                "status": "reported",
+                "severity": severity,
+                "severity_score": severity_score,
+                "category": category,
+                "description": description,
+                "ai_summary": ai_summary,
+                "ai_first_aid": chosen_first_aid,
+                "first_aid_en": first_aid_en,
+                "first_aid_hinglish": first_aid_hinglish,
+                "first_aid_hi": first_aid_hi,
+                "lang": lang,
+                "recommended_er_prep": er_prep,
+                "location": {
+                    "name": loc_name,
+                    "lat": lat,
+                    "lng": lng
+                },
+                "reporter": {
+                    "name": reporter_name,
+                    "phone": reporter_phone
+                },
+                "assigned_ambulance_id": None,
+                "target_hospital_id": "hosp-aiims",
+                "patient_onboard": False,
+                "logs": [
+                    {"time": "Just now", "msg": f"SOS triggered from phone ({reporter_phone})"},
+                    {"time": "Just now", "msg": f"Triage: {category} (Severity {severity_score}/10)"}
+                ]
+            }
+
+            DB["incidents"].insert(0, new_incident)
+
+            DB["latest_voice_instruction"] = {
+                "id": str(uuid.uuid4()),
+                "text": chosen_first_aid,
+                "lang": lang,
+                "timestamp": time.time()
+            }
+
+            alert_id = str(uuid.uuid4())
+            DB["last_alert"] = {
+                "alert_id": alert_id,
+                "incident_id": inc_id,
+                "severity": severity,
+                "severity_score": severity_score,
+                "category": category,
+                "description": description,
+                "location_name": loc_name,
+                "lat": lat,
+                "lng": lng,
+                "timestamp": time.time()
+            }
+            DB["last_alert_id"] = alert_id
+
+            self.send_json(200, {
+                "success": True,
+                "incident_id": inc_id,
+                "incident": new_incident
+            })
+            return
+
+        # 2. VOICE INSTRUCTION (TEXT TO SPEECH DISPATCH)
+        elif path == "/api/send-voice-instruction":
+            text = data.get("text", "").strip()
+            lang = data.get("lang", "en")
+            if not text:
+                self.send_json(400, {"error": "Empty instruction"})
+                return
+
+            msg_id = str(uuid.uuid4())
+            DB["latest_voice_instruction"] = {
+                "id": msg_id,
+                "text": text,
+                "lang": lang,
+                "timestamp": time.time()
+            }
+            # Also record in intercom timeline
+            intercom_msg = {
+                "id": "VOX-" + str(uuid.uuid4())[:6].upper(),
+                "sender": "hospital",
+                "sender_name": "Hospital ER Doctor (Broadcast)",
+                "audio_base64": "",
+                "duration": 0,
+                "text_note": text,
+                "lang": lang,
+                "timestamp": time.time(),
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(intercom_msg)
+            if len(DB["intercom_messages"]) > 25:
+                DB["intercom_messages"] = DB["intercom_messages"][-25:]
+
+            self.send_json(200, {
+                "success": True,
+                "instruction": DB["latest_voice_instruction"]
+            })
+            return
+
+        # 2B. 2-WAY LIVE INTERCOM AUDIO / WALKIE-TALKIE
+        elif path == "/api/intercom/send":
+            sender = data.get("sender", "reporter")
+            sender_name = data.get("sender_name", "Bystander Phone" if sender == "reporter" else "Hospital ER Doctor")
+            audio_base64 = data.get("audio_base64", "")
+            duration = float(data.get("duration", 0))
+            text_note = data.get("text_note", "").strip()
+
+            msg_id = "VOX-" + str(uuid.uuid4())[:6].upper()
+            msg = {
+                "id": msg_id,
+                "sender": sender,
+                "sender_name": sender_name,
+                "audio_base64": audio_base64,
+                "duration": duration,
+                "text_note": text_note,
+                "timestamp": time.time(),
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(msg)
+            if len(DB["intercom_messages"]) > 25:
+                DB["intercom_messages"] = DB["intercom_messages"][-25:]
+            DB["latest_intercom"] = msg
+
+            self.send_json(200, {
+                "success": True,
+                "message": msg
+            })
+            return
+
+        # 3. ASSIGN AMBULANCE & CHOOSE TARGET HOSPITAL
+        elif path == "/api/assign-ambulance":
+            inc_id = data.get("incident_id")
+            amb_id = data.get("ambulance_id")
+            target_hosp_id = data.get("target_hospital_id", "hosp-aiims")
+
+            inc = next((i for i in DB["incidents"] if i["id"] == inc_id), None)
+            amb = next((a for a in DB["ambulances"] if a["id"] == amb_id), None)
+            hosp = next((h for h in DB["hospitals"] if h["id"] == target_hosp_id), DB["hospitals"][0])
+
+            if not inc or not amb:
+                self.send_json(400, {"error": "Invalid incident or ambulance ID"})
+                return
+
+            inc["assigned_ambulance_id"] = amb_id
+            inc["target_hospital_id"] = target_hosp_id
+            inc["status"] = "assigned"
+
+            amb["status"] = "assigned"
+            amb["current_incident_id"] = inc_id
+            amb["target_hospital_id"] = target_hosp_id
+            amb["patient_onboard"] = False
+
+            DB["latest_voice_instruction"] = {
+                "id": str(uuid.uuid4()),
+                "text": f"Ghabraye nahi! Ambulance {amb['call_sign']} dispatch ho chuki hai aur driver Rajesh Kumar aapki location par aa rahe hain.",
+                "timestamp": time.time()
+            }
+
+            self.send_json(200, {
+                "success": True,
+                "incident": inc,
+                "ambulance": amb,
+                "hospital": hosp
+            })
+            return
+
+        # 4. DRIVER STATUS & TELEMETRY
+        elif path == "/api/driver-update":
+            amb_id = data.get("ambulance_id")
+            new_status = data.get("status")
+            lat = data.get("lat")
+            lng = data.get("lng")
+            vitals = data.get("vitals")
+            patient_onboard = data.get("patient_onboard")
+            target_hosp_id = data.get("target_hospital_id")
+
+            amb = next((a for a in DB["ambulances"] if a["id"] == amb_id), None)
+            if not amb:
+                self.send_json(404, {"error": "Ambulance not found"})
+                return
+
+            if target_hosp_id:
+                amb["target_hospital_id"] = target_hosp_id
+
+            if patient_onboard is not None:
+                amb["patient_onboard"] = bool(patient_onboard)
+                if amb.get("current_incident_id"):
+                    inc = next((i for i in DB["incidents"] if i["id"] == amb["current_incident_id"]), None)
+                    if inc:
+                        inc["patient_onboard"] = bool(patient_onboard)
+
+            if new_status:
+                amb["status"] = new_status
+                if new_status == "patient_loaded":
+                    amb["patient_onboard"] = True
+                elif new_status == "available":
+                    amb["patient_onboard"] = False
+
+                if amb.get("current_incident_id"):
+                    inc = next((i for i in DB["incidents"] if i["id"] == amb["current_incident_id"]), None)
+                    if inc:
+                        inc["status"] = new_status
+                        if new_status == "patient_loaded":
+                            inc["patient_onboard"] = True
+
+            if lat is not None and lng is not None:
+                amb["lat"] = float(lat)
+                amb["lng"] = float(lng)
+
+            if vitals:
+                amb["vitals"].update(vitals)
+
+            self.send_json(200, {
+                "success": True,
+                "ambulance": amb
+            })
+            return
+
+        elif path == "/api/acknowledge-alert":
+            DB["last_alert"] = None
+            self.send_json(200, {"success": True})
+            return
+
+        self.send_json(404, {"error": "Not Found"})
+
+    def send_json(self, status, payload):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(payload).encode("utf-8"))
+
+    def serve_file(self, filename, content_type):
+        path = os.path.join(PUBLIC_DIR, filename)
+        if os.path.exists(path):
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.end_headers()
+            with open(path, "rb") as f:
+                self.wfile.write(f.read())
+        else:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b"404 Not Found")
+
+# Realistic continuous Delhi route waypoints for AEGIS-108 (Smooth Live Driving)
+AMBULANCE_ROUTE_WAYPOINTS = [
+    # Leg 1: Connaught Place -> Barakhamba Accident Scene
+    (28.6210, 77.2140),
+    (28.6225, 77.2146),
+    (28.6240, 77.2153),
+    (28.6255, 77.2160),
+    (28.6272, 77.2166),
+    (28.6288, 77.2172),
+    (28.6300, 77.2176),
+    (28.6310, 77.2180), # Accident Scene!
+    # Leg 2: Barakhamba Accident Scene -> AIIMS Apex Trauma Center
+    (28.6290, 77.2185),
+    (28.6265, 77.2195),
+    (28.6230, 77.2210),
+    (28.6195, 77.2228),
+    (28.6155, 77.2245),
+    (28.6110, 77.2240),
+    (28.6060, 77.2230),
+    (28.6010, 77.2215),
+    (28.5950, 77.2195),
+    (28.5890, 77.2175),
+    (28.5830, 77.2155),
+    (28.5770, 77.2135),
+    (28.5720, 77.2118),
+    (28.5672, 77.2100), # AIIMS Trauma Center!
+]
+
+def simulate_continuous_ambulance_movement():
+    idx = 0
+    total = len(AMBULANCE_ROUTE_WAYPOINTS)
+    while True:
+        try:
+            pt = AMBULANCE_ROUTE_WAYPOINTS[idx]
+            amb = DB["ambulances"][0]
+            amb["lat"] = pt[0]
+            amb["lng"] = pt[1]
+
+            if idx <= 7:
+                amb["patient_onboard"] = False
+                amb["status"] = "en_route_pickup"
+                remaining = 7 - idx
+                amb["distance_km"] = round(max(0.1, 0.16 * remaining), 1)
+                amb["eta_mins"] = round(max(0.4, 0.6 * remaining), 1)
+            else:
+                amb["patient_onboard"] = True
+                amb["status"] = "en_route_hospital"
+                remaining = total - 1 - idx
+                amb["distance_km"] = round(max(0.2, 0.28 * remaining), 1)
+                amb["eta_mins"] = round(max(0.5, 0.5 * remaining), 1)
+
+            idx = (idx + 1) % total
+        except Exception:
+            pass
+        time.sleep(1.2)
+
+class ThreadedHTTPServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+if __name__ == "__main__":
+    print("=" * 70)
+    print(" AEGIS-108 EMERGENCY PLATFORM (Threaded High-Performance Server)")
+    print(f" Local Web:   http://localhost:{PORT}")
+    print(f" Mobile URL:  http://{LOCAL_IP}:{PORT}/report")
+    print("=" * 70)
+    sys.stdout.flush()
+    # Start live continuous ambulance driving thread
+    threading.Thread(target=simulate_continuous_ambulance_movement, daemon=True).start()
+    with ThreadedHTTPServer(("0.0.0.0", PORT), AegisRouter) as server:
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            server.server_close()

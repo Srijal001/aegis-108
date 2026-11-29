@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS-108 | Autonomous Emergency Response & Hospital Coordination</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    @keyframes emergency-beacon {
+      0%, 100% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.6), inset 0 0 15px rgba(239, 68, 68, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(14, 165, 233, 0.6), inset 0 0 15px rgba(14, 165, 233, 0.3); }
+    }
+    @keyframes strobe-red {
+      0%, 48% { opacity: 1; filter: drop-shadow(0 0 12px #ef4444); }
+      50%, 100% { opacity: 0.25; filter: none; }
+    }
+    @keyframes strobe-blue {
+      0%, 48% { opacity: 0.25; filter: none; }
+      50%, 100% { opacity: 1; filter: drop-shadow(0 0 12px #06b6d4); }
+    }
+    @keyframes scanner-sweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    .pulse-urgent { animation: pulse-ring 2s infinite; }
+    .strobe-r { animation: strobe-red 0.8s infinite ease-in-out; }
+    .strobe-b { animation: strobe-blue 0.8s infinite ease-in-out; }
+    .scanner-line {
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.8), rgba(239, 68, 68, 0.8), transparent);
+      animation: scanner-sweep 3.5s linear infinite;
+    }
+    /* Ambient Hospital Background with responsive dark gradient overlay */
+    .hospital-bg {
+      background-image: 
+        radial-gradient(circle at 50% 15%, rgba(14, 165, 233, 0.15), transparent 45%),
+        radial-gradient(circle at 20% 85%, rgba(239, 68, 68, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.12), transparent 40%),
+        linear-gradient(180deg, rgba(3, 7, 18, 0.72) 0%, rgba(3, 7, 18, 0.86) 40%, rgba(3, 7, 18, 0.96) 100%),
+        url('/hero-hospital-ambulance.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+    }
+  </style>
+</head>
+<body class="hospital-bg text-slate-100 min-h-screen font-sans selection:bg-red-600 selection:text-white flex flex-col justify-between antialiased">
+
+  <!-- TOP EMERGENCY STATUS STRIP -->
+  <div class="h-1 w-full bg-slate-900 overflow-hidden relative z-50">
+    <div class="h-full w-1/3 scanner-line"></div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between">
+    <div class="flex items-center space-x-3.5">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-red-600 via-rose-600 to-amber-500 flex items-center justify-center font-black text-xl shadow-lg shadow-red-900/50 border border-red-400/30">
+        <i class="fa-solid fa-truck-medical text-white text-lg"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-xl font-black tracking-tight text-white flex items-center">
+            AEGIS-<span class="text-red-500">108</span>
+          </h1>
+          <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-red-950/90 text-red-400 border border-red-700/80 font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+            Live Tri-Role Hub
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 font-medium tracking-wide">Autonomous Emergency Response & Hospital Telemetry Platform</p>
+      </div>
+    </div>
+
+    <!-- Real-time Status Badges -->
+    <div class="flex items-center space-x-3">
+      <div class="hidden sm:flex items-center space-x-2 text-xs bg-slate-900/90 border border-cyan-500/30 px-3.5 py-1.5 rounded-xl shadow-sm">
+        <i class="fa-solid fa-satellite-dish text-cyan-400 text-xs"></i>
+        <span class="text-slate-300">Trauma Level 1: <strong class="text-cyan-400">ER Ready</strong></span>
+      </div>
+      <div class="flex items-center space-x-2 text-xs bg-slate-900/90 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl shadow-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-slate-300">AI Medical Triage: <strong class="text-emerald-400">Active</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col justify-center">
+    
+    <!-- Title Area -->
+    <div class="text-center max-w-3xl mx-auto mb-6">
+      <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-red-950/80 via-slate-900/90 to-cyan-950/80 border border-red-600/50 text-red-300 text-xs font-semibold mb-3.5 shadow-lg backdrop-blur">
+        <i class="fa-solid fa-shield-halved text-red-400"></i>
+        <span>Saving the Golden Hour with Zero-Delay Multi-Device Coordination</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight drop-shadow-md">
+        One Emergency System.<br>
+        <span class="bg-gradient-to-r from-red-400 via-amber-300 to-cyan-300 bg-clip-text text-transparent">
+          Three Dedicated Real-Time Interfaces.
+        </span>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300/90 mt-3 leading-relaxed max-w-2xl mx-auto font-medium">
+        Bystander reports from mobile phone <span class="text-red-400 font-bold">➔</span> Receiving Hospital laptop sounds a <strong class="text-red-400">RED ALARM</strong> <span class="text-emerald-400 font-bold">➔</span> Ambulance driver receives GPS route <span class="text-cyan-400 font-bold">➔</span> Live ECG & vitals stream to the ER.
+      </p>
+    </div>
+
+    <!-- FOREGROUND AMBULANCE EMERGENCY DISPLAY BANNER -->
+    <div class="mb-8 rounded-3xl bg-slate-950/80 border border-slate-700/70 p-4 sm:p-5 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+      <!-- Ambient beacon glows -->
+      <div class="absolute -top-12 -left-12 w-48 h-48 bg-red-600/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Visual Ambulance Unit Details -->
+        <div class="flex items-center space-x-4 w-full md:w-auto">
+          <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700 flex items-center justify-center shadow-inner shrink-0">
+            <!-- Simulated Lightbar -->
+            <div class="absolute -top-1.5 flex space-x-1 px-1.5 py-0.5 rounded-full bg-slate-900 border border-slate-700">
+              <span class="w-2.5 h-1.5 rounded-sm bg-red-500 strobe-r"></span>
+              <span class="w-2.5 h-1.5 rounded-sm bg-cyan-400 strobe-b"></span>
+            </div>
+            <i class="fa-solid fa-truck-medical text-white text-2xl drop-shadow"></i>
+            <span class="absolute -bottom-1 bg-red-600 text-white text-[9px] font-black px-1.5 rounded uppercase tracking-tighter">108</span>
+          </div>
+
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-black uppercase tracking-wider text-slate-200">Rapid Response Unit:</span>
+              <span class="text-xs font-mono font-bold text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-700/60">UNIT-108 (ALS)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700/80 font-bold">READY</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Equipped with Live 12-Lead ECG Telemetry • AI Clinical Triage • Direct Receiving Hospital Bay Link
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Badges -->
+        <div class="flex items-center flex-wrap gap-2 text-xs font-mono w-full md:w-auto justify-start md:justify-end">
+          <div class="bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+            <span class="text-slate-400 text-[10px] uppercase">Telemetry:</span>
+            <span class="text-emerald-400 font-bold flex items-center gap-1">
+              <i class="fa-solid fa-signal text-[10px]"></i> 5G Connected
+            </span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+            <span class="text-slate-400 text-[10px] uppercase">Avg Response:</span>
+            <span class="text-amber-400 font-bold"><i class="fa-solid fa-bolt text-[10px]"></i> &lt; 7.4 Mins</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+            <span class="text-slate-400 text-[10px] uppercase">Destination:</span>
+            <span class="text-cyan-400 font-bold">Apex ER Bay 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 MAIN ROLE CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- CARD 1: ACCIDENT REPORTER (PHONE) -->
+      <div class="bg-slate-950/85 backdrop-blur-xl border-2 border-red-900/70 hover:border-red-500 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-red-950/70 group relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-32 h-32 bg-red-600/10 rounded-full blur-2xl pointer-events-none group-hover:bg-red-600/20 transition"></div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 rounded-2xl bg-red-950/90 border border-red-600/80 flex items-center justify-center text-red-400 text-2xl group-hover:scale-110 transition shadow-lg shadow-red-950">
+              <i class="fa-solid fa-mobile-screen"></i>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-950 text-red-400 border border-red-800 uppercase tracking-wider">
+              1-Tap SOS
+            </span>
+          </div>
+          
+          <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">Surface 1: Bystander Phone</span>
+          <h3 class="text-xl font-bold text-white mt-1">Accident Reporter</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            1-Tap Voice SOS. Speaks Hindi/English first-aid guidance aloud while alerting the hospital command center.
+          </p>
+
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-300 space-y-2">
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-red-400 mr-2 text-sm"></i> 1-Tap Voice / GPS Instant SOS</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-red-400 mr-2 text-sm"></i> Triggers Hospital Red Alarm</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-red-400 mr-2 text-sm"></i> Live Ambulance ETA & Distance</div>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-2.5">
+          <a href="/report" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center space-x-2 text-sm shadow-lg shadow-red-950 transition border border-red-400/30">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Open Reporter Portal</span>
+          </a>
+          <button onclick="showPhoneQR('reporter')" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-red-900/60 hover:border-red-600 text-red-300 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-sm">
+            <i class="fa-solid fa-qrcode text-red-400"></i>
+            <span>Scan to Open on Phone</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 2: AMBULANCE DRIVER -->
+      <div class="bg-slate-950/85 backdrop-blur-xl border-2 border-emerald-900/70 hover:border-emerald-500 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-emerald-950/70 group relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-32 h-32 bg-emerald-600/10 rounded-full blur-2xl pointer-events-none group-hover:bg-emerald-600/20 transition"></div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-950/90 border border-emerald-600/80 flex items-center justify-center text-emerald-400 text-2xl group-hover:scale-110 transition shadow-lg shadow-emerald-950">
+              <i class="fa-solid fa-route"></i>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 uppercase tracking-wider">
+              Fleet HUD
+            </span>
+          </div>
+
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Surface 2: Ambulance Driver</span>
+          <h3 class="text-xl font-bold text-white mt-1">Driver & Paramedic HUD</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Receives hospital dispatch assignment. 1-tap trip progression, accident route navigation, and live patient vitals transmission.
+          </p>
+
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-300 space-y-2">
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-emerald-400 mr-2 text-sm"></i> Accept / Reject Hospital Dispatch</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-emerald-400 mr-2 text-sm"></i> Turn-by-Turn GPS Navigation</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-emerald-400 mr-2 text-sm"></i> Stream ECG & Vitals to ER Live</div>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-2.5">
+          <a href="/driver" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center space-x-2 text-sm shadow-lg shadow-emerald-950 transition border border-emerald-400/30">
+            <i class="fa-solid fa-truck-medical"></i>
+            <span>Open Driver HUD</span>
+          </a>
+          <button onclick="showPhoneQR('driver')" class="w-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/80 text-emerald-300 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-lg shadow-emerald-950/40">
+            <i class="fa-solid fa-qrcode text-emerald-400 text-sm"></i>
+            <span>Scan QR for Driver Smartphone HUD</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 3: HOSPITAL ER COMMAND -->
+      <div class="bg-slate-950/85 backdrop-blur-xl border-2 border-cyan-900/70 hover:border-cyan-400 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-950/70 group relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-32 h-32 bg-cyan-600/10 rounded-full blur-2xl pointer-events-none group-hover:bg-cyan-600/20 transition"></div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-950/90 border border-cyan-500/80 flex items-center justify-center text-cyan-400 text-2xl group-hover:scale-110 transition shadow-lg shadow-cyan-950">
+              <i class="fa-solid fa-hospital-user"></i>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 uppercase tracking-wider">
+              EOC Laptop
+            </span>
+          </div>
+
+          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Surface 3: Hospital Laptop</span>
+          <h3 class="text-xl font-bold text-white mt-1">Hospital ER Command</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Full-screen command console. Rings with a RED SIREN when phone reports an accident, live fleet map, ambulance dispatch, and live ECG monitor.
+          </p>
+
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-300 space-y-2">
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-cyan-400 mr-2 text-sm"></i> Loud Red Siren Alarm & Visual Flasher</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-cyan-400 mr-2 text-sm"></i> AI Clinical Summary & Trauma Prep</div>
+            <div class="flex items-center"><i class="fa-solid fa-circle-check text-cyan-400 mr-2 text-sm"></i> Real-Time Patient Telemetry & ECG Lead II</div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <a href="/hospital" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center space-x-2 text-sm shadow-lg shadow-cyan-950 transition border border-cyan-400/30">
+            <i class="fa-solid fa-desktop"></i>
+            <span>Open Hospital ER Console</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- QUICK PHONE CONNECTION INSTRUCTIONS -->
+    <div class="mt-8 bg-slate-950/90 border border-slate-700/80 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 backdrop-blur-xl shadow-xl">
+      <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 border border-slate-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-white">Connect Driver or Citizen Phone Instantly:</h4>
+          <p class="text-xs text-slate-400">Connect your smartphone to the same Wi-Fi or Mobile Hotspot and scan either QR code:</p>
+          <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-xs font-mono mt-1">
+            <span class="text-emerald-400 font-bold select-all">Driver: <span id="banner-driver-url">Loading...</span></span>
+            <span class="text-slate-600 hidden sm:inline">|</span>
+            <span class="text-red-400 font-bold select-all">SOS: <span id="banner-phone-url">Loading...</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3 shrink-0">
+        <button onclick="showPhoneQR('driver')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-950 transition flex items-center space-x-2 border border-emerald-400/30">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Driver Phone QR</span>
+        </button>
+        <button onclick="showPhoneQR('reporter')" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-red-950 transition flex items-center space-x-2 border border-red-400/30">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Citizen SOS QR</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- QR CODE MODAL -->
+  <div id="qr-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[1000] hidden flex items-center justify-center p-4">
+    <div class="bg-slate-950 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center relative shadow-2xl">
+      <button onclick="closePhoneQR()" class="absolute right-4 top-4 text-slate-400 hover:text-white text-xl">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="modal-icon-wrapper" class="w-12 h-12 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 mx-auto flex items-center justify-center text-2xl mb-2">
+        <i id="modal-icon" class="fa-solid fa-mobile-screen"></i>
+      </div>
+      <h3 class="text-lg font-bold text-white" id="modal-title">Scan with Your Phone Camera</h3>
+      <p class="text-xs text-slate-400 mt-1 mb-4" id="modal-subtitle">Ensure phone is on same Wi-Fi or Hotspot:</p>
+
+      <div id="qrcode" class="p-3 bg-white rounded-2xl inline-block shadow-inner mx-auto mb-3"></div>
+
+      <div class="text-xs font-mono text-emerald-400 bg-slate-900 p-2.5 rounded-xl border border-slate-800 select-all" id="modal-phone-url">
+        Loading...
+      </div>
+
+      <div class="text-[11px] text-slate-300 mt-3 bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-left space-y-1.5" id="modal-instructions">
+        <div><strong>Step 1:</strong> Keep Hospital Dashboard open on laptop.</div>
+        <div><strong>Step 2:</strong> Tap SOS on your phone.</div>
+        <div><strong>Step 3:</strong> Watch laptop flash with Red Emergency Siren!</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 px-6 py-3.5 text-center text-xs text-slate-400 backdrop-blur">
+    AEGIS-108 Autonomous Emergency Coordination • Tech4Society 2026 • AI Medical Triage Engine Active
+  </footer>
+
+  <script>
+    const defaultHost = window.location.hostname === 'localhost' ? '10.112.230.188' : window.location.hostname;
+    const defaultPort = window.location.port ? `:${window.location.port}` : ':3000';
+    let dynamicReporterUrl = `http://${defaultHost}${defaultPort}/report`;
+    let dynamicDriverUrl = `http://${defaultHost}${defaultPort}/driver`;
+    let currentIP = defaultHost;
+
+    window.onload = function() {
+      if (document.getElementById('banner-phone-url')) {
+        document.getElementById('banner-phone-url').innerText = dynamicReporterUrl;
+      }
+      if (document.getElementById('banner-driver-url')) {
+        document.getElementById('banner-driver-url').innerText = dynamicDriverUrl;
+      }
+
+      fetch('/api/network-info')
+        .then(r => r.json())
+        .then(info => {
+          currentIP = info.local_ip || defaultHost;
+          const port = info.port ? `:${info.port}` : defaultPort;
+          dynamicReporterUrl = `http://${currentIP}${port}/report`;
+          dynamicDriverUrl = `http://${currentIP}${port}/driver`;
+          if (document.getElementById('banner-phone-url')) {
+            document.getElementById('banner-phone-url').innerText = dynamicReporterUrl;
+          }
+          if (document.getElementById('banner-driver-url')) {
+            document.getElementById('banner-driver-url').innerText = dynamicDriverUrl;
+          }
+        })
+        .catch(() => {});
+    };
+
+    function showPhoneQR(target) {
+      target = target || 'reporter';
+      document.getElementById('qr-modal').classList.remove('hidden');
+
+      const titleEl = document.getElementById('modal-title');
+      const subEl = document.getElementById('modal-subtitle');
+      const iconWrap = document.getElementById('modal-icon-wrapper');
+      const iconEl = document.getElementById('modal-icon');
+      const urlEl = document.getElementById('modal-phone-url');
+      const instEl = document.getElementById('modal-instructions');
+
+      let targetUrl = dynamicReporterUrl;
+
+      if (target === 'driver') {
+        targetUrl = dynamicDriverUrl;
+        titleEl.innerText = "Driver & Paramedic HUD QR";
+        subEl.innerText = "Scan to open Ambulance Driver HUD on phone:";
+        iconWrap.className = "w-12 h-12 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 mx-auto flex items-center justify-center text-2xl mb-2";
+        iconEl.className = "fa-solid fa-truck-medical text-emerald-400";
+        instEl.innerHTML = `
+          <div><strong>Step 1:</strong> Scan QR code with Driver's smartphone.</div>
+          <div><strong>Step 2:</strong> View accident GPS route and tap to accept dispatch.</div>
+          <div><strong>Step 3:</strong> Tap "Patient Onboard" to stream live vitals & ECG to hospital!</div>
+        `;
+      } else {
+        targetUrl = dynamicReporterUrl;
+        titleEl.innerText = "Accident Reporter SOS QR";
+        subEl.innerText = "Scan to open Bystander SOS on phone:";
+        iconWrap.className = "w-12 h-12 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 mx-auto flex items-center justify-center text-2xl mb-2";
+        iconEl.className = "fa-solid fa-mobile-screen text-red-400";
+        instEl.innerHTML = `
+          <div><strong>Step 1:</strong> Keep Hospital Dashboard open on laptop.</div>
+          <div><strong>Step 2:</strong> Tap SOS on your phone.</div>
+          <div><strong>Step 3:</strong> Watch laptop flash with Red Emergency Siren!</div>
+        `;
+      }
+
+      urlEl.innerText = targetUrl;
+
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: targetUrl,
+        width: 180,
+        height: 180
+      });
+    }
+
+    function closePhoneQR() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
