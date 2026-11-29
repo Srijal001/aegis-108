@@ -204,7 +204,7 @@ def analyze_with_ai(description, lang="en"):
     category = "Emergency Trauma / Accident"
     ai_summary = "High-priority accident reported. Immediate ALS dispatch and Level-1 Trauma OT reservation recommended."
     
-    first_aid_en = "Keep the patient completely calm and keep head and spine stable. Apply direct, firm pressure on bleeding with a clean cloth. Do not give any water."
+    first_aid_en = "Emergency reported! Keep the patient completely calm and keep head and spine stable. Apply direct, firm pressure on bleeding with a clean cloth. Do not give any water. Help is on the way."
     first_aid_hinglish = "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein. Paani bilkul mat pilayein."
     first_aid_hi = "रोगी को बिल्कुल शांत और स्थिर रखें। सिर और रीढ़ को न हिलाएं। खून बहने वाली जगह पर साफ कपड़े से लगातार दबाव बनाएं।"
     
@@ -513,9 +513,20 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
             amb["target_hospital_id"] = target_hosp_id
             amb["patient_onboard"] = False
 
+            dispatch_text_en = f"Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is en route to your exact location. Please stay calm, medical help is on the way."
+            dispatch_text_hi = f"आपातकालीन सहायता रवाना हो चुकी है। एंबुलेंस AEGIS 108 आपकी लोकेशन पर आ रही है। कृपया शांत रहें, सहायता पहुंच रही है।"
+            dispatch_text_hinglish = f"Emergency dispatch confirmed! Ambulance AEGIS 108 aapki location par dispatch ho chuki hai. Kripya calm rahein, madad pahunch rahi hai."
+
+            chosen_dispatch = dispatch_text_en
+            if inc.get("lang") == "hi":
+                chosen_dispatch = dispatch_text_hi
+            elif inc.get("lang") == "hinglish":
+                chosen_dispatch = dispatch_text_hinglish
+
             DB["latest_voice_instruction"] = {
                 "id": str(uuid.uuid4()),
-                "text": f"Ghabraye nahi! Ambulance {amb['call_sign']} dispatch ho chuki hai aur driver Rajesh Kumar aapki location par aa rahe hain.",
+                "text": chosen_dispatch,
+                "lang": inc.get("lang", "en"),
                 "timestamp": time.time()
             }
 

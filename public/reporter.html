@@ -228,7 +228,7 @@
           <span class="text-xs font-bold text-amber-400 flex items-center">
             <i class="fa-solid fa-volume-high mr-2 animate-bounce"></i> Doctor Voice Instructions:
           </span>
-          <span class="text-[10px] bg-amber-950 text-amber-300 font-mono px-2 py-0.5 rounded font-bold">Auto-Speaking in Hindi</span>
+          <span class="text-[10px] bg-amber-950 text-amber-300 font-mono px-2 py-0.5 rounded font-bold" id="speech-mode-badge">Speaking Clear English</span>
         </div>
 
         <!-- Voice Wave Visualizer -->
@@ -241,7 +241,7 @@
             <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.1s"></span>
           </div>
           <div class="flex-1 text-xs text-amber-200 font-medium leading-relaxed" id="live-voice-text">
-            "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein."
+            "Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is en route to your exact location. Please stay calm, medical help is on the way."
           </div>
         </div>
 
@@ -303,7 +303,7 @@
     let lastPlayedDoctorAudioId = null;
     let latestDoctorAudioData = null;
     let pollTimer = null;
-    let currentInstructionText = "Patient ko bilkul calm rakhein aur unka sar seedha rakhein. Bleeding par saaf kapde se dabaav banayein.";
+    let currentInstructionText = "Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is en route to your exact location. Please stay calm, medical help is on the way.";
 
     let reporterMediaRecorder = null;
     let reporterAudioChunks = [];
@@ -401,6 +401,12 @@
           btn.className = "px-3 py-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white";
         }
       });
+      const badge = document.getElementById('speech-mode-badge');
+      if (badge) {
+        if (lang === 'hi') badge.innerText = "Speaking in Hindi";
+        else if (lang === 'hinglish') badge.innerText = "Speaking in Hinglish";
+        else badge.innerText = "Speaking Clear English";
+      }
     }
 
     function quickReport(description) {
@@ -561,6 +567,42 @@
       } catch(e) {}
     }
 
+    let availableVoices = [];
+    function refreshVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function getBestClearVoice(targetLang) {
+      if (!availableVoices || availableVoices.length === 0) {
+        refreshVoices();
+      }
+      if (!availableVoices || availableVoices.length === 0) return null;
+
+      if (targetLang === 'hi-IN') {
+        return availableVoices.find(v => v.lang === 'hi-IN' || v.lang.startsWith('hi')) || null;
+      }
+
+      // Priority 1: High-fidelity natural/professional English voices
+      const premiumEn = availableVoices.find(v => 
+        (v.lang === 'en-US' || v.lang === 'en-GB' || v.lang.startsWith('en')) &&
+        (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Jenny') || v.name.includes('Ava') || v.name.includes('Daniel') || v.name.includes('Premium'))
+      );
+      if (premiumEn) return premiumEn;
+
+      // Priority 2: Standard en-US
+      const enUS = availableVoices.find(v => v.lang === 'en-US');
+      if (enUS) return enUS;
+
+      // Priority 3: Any English
+      return availableVoices.find(v => v.lang.startsWith('en')) || null;
+    }
+
     let globalUtterance = null;
     function speakText(text) {
       if (!text) return;
@@ -573,23 +615,38 @@
           window.speechSynthesis.cancel();
           setTimeout(() => {
             window.speechSynthesis.resume();
-            const ut = new SpeechSynthesisUtterance(text);
+
+            // Clean up abbreviations for crystal-clear natural speech
+            let spokenText = text
+              .replace(/AEGIS-ALS-108/gi, "AEGIS 108")
+              .replace(/AEGIS-108/gi, "AEGIS 108")
+              .replace(/ALS/gi, "Advanced Life Support")
+              .replace(/ER/gi, "Emergency Room");
+
+            const ut = new SpeechSynthesisUtterance(spokenText);
             globalUtterance = ut; // Keep reference to prevent GC!
-            if (reporterLang === 'hi' || reporterLang === 'hinglish') {
-              ut.lang = 'hi-IN';
-            } else {
-              ut.lang = 'en-US';
+
+            const isHindi = (reporterLang === 'hi');
+            const targetLang = isHindi ? 'hi-IN' : 'en-US';
+            ut.lang = targetLang;
+
+            const bestVoice = getBestClearVoice(targetLang);
+            if (bestVoice) {
+              ut.voice = bestVoice;
             }
-            ut.rate = 0.92;
+
+            ut.rate = 0.88; // Articulate, calm, measured emergency broadcast pace
             ut.pitch = 1.0;
             ut.volume = 1.0; // FULL MAXIMUM VOLUME
+
             ut.onend = function() { globalUtterance = null; };
             ut.onerror = function(e) {
               console.warn("Speech error, retrying fallback:", e);
               if (ut.lang !== 'en-US') {
-                const fallbackUt = new SpeechSynthesisUtterance(text);
+                const fallbackUt = new SpeechSynthesisUtterance(spokenText);
                 fallbackUt.lang = 'en-US';
                 fallbackUt.volume = 1.0;
+                fallbackUt.rate = 0.88;
                 window.speechSynthesis.speak(fallbackUt);
               }
               globalUtterance = null;
