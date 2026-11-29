@@ -34,8 +34,8 @@ echo  - Driver Paramedic HUD: http://localhost:3000/driver
 echo  - Phone Mobile SOS:     http://localhost:3000/report
 echo.
 echo  MOBILE LINKS (Open on phone connected to same Wi-Fi / Hotspot):
-echo  - Driver Phone HUD:     http://10.112.230.188:3000/driver
-echo  - Citizen Mobile SOS:   http://10.112.230.188:3000/report
+echo  - Driver Phone HUD:     http://10.33.8.202:3000/driver
+echo  - Citizen Mobile SOS:   http://10.33.8.202:3000/report
 echo ======================================================================
 echo.
 echo Server active. Keep this window open during your demo.

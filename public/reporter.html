@@ -374,7 +374,51 @@
       }
     }
 
+    function playPhoneSiren(durationSeconds = 2.2) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'sine';
+
+        const now = ctx.currentTime;
+        osc1.frequency.setValueAtTime(650, now);
+        osc1.frequency.exponentialRampToValueAtTime(1100, now + 0.5);
+        osc1.frequency.exponentialRampToValueAtTime(650, now + 1.0);
+        osc1.frequency.exponentialRampToValueAtTime(1100, now + 1.5);
+        osc1.frequency.exponentialRampToValueAtTime(650, now + 2.0);
+
+        osc2.frequency.setValueAtTime(850, now);
+        osc2.frequency.exponentialRampToValueAtTime(1250, now + 0.5);
+        osc2.frequency.exponentialRampToValueAtTime(850, now + 1.0);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + durationSeconds);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durationSeconds);
+        osc2.stop(now + durationSeconds);
+      } catch (e) {
+        console.log("Phone siren sound error:", e);
+      }
+    }
+
     function triggerVoiceOrTapSOS() {
+      unlockAudio();
+      playPhoneSiren(2.2);
+
       // Immediate tactile feedback
       if ('vibrate' in navigator) {
         try { navigator.vibrate([200, 100, 200]); } catch(e) {}
@@ -410,6 +454,8 @@
     }
 
     function quickReport(description) {
+      unlockAudio();
+      playPhoneSiren(2.2);
       document.getElementById('view-report').classList.add('hidden');
       document.getElementById('view-active-sos').classList.remove('hidden');
 
@@ -429,7 +475,9 @@
       .then(r => r.json())
       .then(data => {
         if (data.incident && data.incident.ai_first_aid) {
-          updateVoiceInstruction(data.incident.ai_first_aid);
+          setTimeout(() => {
+            updateVoiceInstruction(data.incident.ai_first_aid);
+          }, 800);
         }
       });
 

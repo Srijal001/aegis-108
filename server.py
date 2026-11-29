@@ -38,7 +38,7 @@ def get_local_ip():
     except Exception:
         pass
 
-    return "10.112.230.188"
+    return "10.33.8.202"
 
 LOCAL_IP = get_local_ip()
 

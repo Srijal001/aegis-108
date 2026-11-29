@@ -190,7 +190,7 @@
             AEGIS-108 runs as a pure threaded network server with sub-10ms latency. Multi-device live synchronization enables continuous communication across laptops and smartphones without third-party cloud dependencies.
           </p>
           <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-[10px] font-mono text-slate-300 space-y-1">
-            <div>● <strong>Server Endpoint:</strong> <span class="text-cyan-300" id="eval-server-endpoint">http://10.112.230.188:3000</span></div>
+            <div>● <strong>Server Endpoint:</strong> <span class="text-cyan-300" id="eval-server-endpoint">http://10.33.8.202:3000</span></div>
             <div>● <strong>Latency:</strong> <span class="text-emerald-400">&lt; 10ms</span> (Threaded Non-Blocking)</div>
             <div>● <strong>Multi-Role Nodes:</strong> ER Console + Citizen Phone + Driver HUD</div>
           </div>
@@ -463,7 +463,7 @@
               <span class="w-3.5 h-3.5 rounded-full bg-cyan-400 animate-ping"></span>
               <div>
                 <span class="text-[9px] text-cyan-300 font-mono font-bold uppercase tracking-wider block">Real-time Telemetry Stage</span>
-                <span class="font-extrabold text-white text-xs md:text-sm" id="hospital-transit-step-text">Ambulance moving to pickup point...</span>
+                <span class="font-extrabold text-white text-xs md:text-sm" id="transit-step-text">Ambulance moving to pickup point...</span>
               </div>
             </div>
             <div class="flex items-center space-x-2">
@@ -935,7 +935,7 @@
       setTimeout(stopSirenSound, 3000);
     }
 
-    let localNetIP = '10.112.230.188';
+    let localNetIP = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '10.33.8.202' : window.location.hostname;
     fetch('/api/network-info')
       .then(r => r.json())
       .then(d => { if (d.local_ip) localNetIP = d.local_ip; })
@@ -1453,8 +1453,8 @@
       isPatientOnboard = true;
       ambCurrentCoord = currentIncidentCoord;
       updateVitalsDisplay(true, { hr: 118, spo2: 91, bp: "95/60", resp: 24 });
-      const hospStepText = document.getElementById('hospital-transit-step-text');
-      if (hospStepText) hospStepText.innerText = "Stage 2: Patient Onboard Ambulance! En Route to Hospital ER...";
+      const stepText = document.getElementById('transit-step-text');
+      if (stepText) stepText.innerText = "Stage 2: Patient Onboard Ambulance! En Route to Hospital ER...";
 
       fetch('/api/driver-update', {
         method: 'POST',
@@ -1473,9 +1473,7 @@
       isPatientOnboard = true;
       ambCurrentCoord = selectedHospCoord;
       const stepText = document.getElementById('transit-step-text');
-      if (stepText) stepText.innerText = "Ambulance Arrived at Hospital ER! Handover Complete.";
-      const hospStepText = document.getElementById('hospital-transit-step-text');
-      if (hospStepText) hospStepText.innerText = "Stage 3: Ambulance Arrived at Hospital ER! Trauma Handover Complete.";
+      if (stepText) stepText.innerText = "Stage 3: Ambulance Arrived at Hospital ER! Trauma Handover Complete.";
 
       fetch('/api/driver-update', {
         method: 'POST',
