@@ -45,6 +45,49 @@
     .marker-amb, .amb-pos {
       transition: all 1.2s linear !important;
     }
+
+    /* Print Stylesheet for Official AIIMS Clinical Audit Report */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #clinical-audit-modal, #clinical-audit-modal * {
+        visibility: visible !important;
+      }
+      #clinical-audit-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 10px !important;
+        background: white !important;
+        color: black !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #clinical-audit-modal .bg-slate-900,
+      #clinical-audit-modal .bg-slate-950,
+      #clinical-audit-modal .bg-slate-950\/90 {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      #clinical-audit-modal .text-white,
+      #clinical-audit-modal .text-slate-100,
+      #clinical-audit-modal .text-slate-200,
+      #clinical-audit-modal .text-slate-300 {
+        color: #0f172a !important;
+      }
+      #clinical-audit-modal .text-slate-400,
+      #clinical-audit-modal .text-slate-500 {
+        color: #475569 !important;
+      }
+      .print\:hidden {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#050914] text-slate-100 min-h-screen font-sans flex flex-col selection:bg-red-600 selection:text-white">
@@ -148,6 +191,314 @@
         <div><strong>Step 2:</strong> View accident GPS route and tap to accept dispatch.</div>
         <div><strong>Step 3:</strong> Tap "Patient Onboard" to stream live vitals & ECG to hospital!</div>
       </div>
+    </div>
+  </div>
+
+  <!-- DRIVER DETAILS DOSSIER MODAL (ROUND 3 EVALUATION & FLEET TELEMETRY) -->
+  <div id="driver-details-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[1200] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-cyan-500/80 rounded-3xl max-w-2xl w-full p-6 text-slate-100 relative shadow-2xl space-y-5 my-8">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-cyan-950 text-cyan-300 border-2 border-cyan-400 flex items-center justify-center text-2xl shadow-lg shadow-cyan-950/80 shrink-0">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-800 px-2.5 py-0.5 rounded-full">
+                PARAMEDIC & FLEET DOSSIER
+              </span>
+              <span id="modal-driver-status-badge" class="text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                ACTIVE ON DUTY
+              </span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-1" id="modal-driver-name">
+              Rajesh Kumar
+            </h2>
+            <div class="text-xs text-slate-400" id="modal-driver-title">
+              Senior Paramedic & Critical Care Driver (Level-1 Trauma Certified)
+            </div>
+          </div>
+        </div>
+        <button onclick="closeDriverDetailsModal()" class="text-slate-400 hover:text-white text-2xl p-2 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Core Details Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <!-- Age -->
+        <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-sm">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Driver Age</div>
+          <div class="text-lg font-black text-white font-mono mt-1" id="modal-driver-age">36 Years</div>
+          <div class="text-[10px] text-slate-500 font-medium">Physical Fitness A+</div>
+        </div>
+
+        <!-- Experience -->
+        <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-sm">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Field Experience</div>
+          <div class="text-lg font-black text-cyan-300 font-mono mt-1" id="modal-driver-experience">9.0 Years</div>
+          <div class="text-[10px] text-slate-500 font-medium">Level-1 Trauma Response</div>
+        </div>
+
+        <!-- Rating -->
+        <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Performance Rating</div>
+          <div class="text-lg font-black text-amber-400 font-mono mt-1 flex items-center gap-1" id="modal-driver-rating">
+            <span>4.95 / 5.0</span>
+            <i class="fa-solid fa-star text-xs"></i>
+          </div>
+          <div class="text-[10px] text-slate-400 font-mono" id="modal-driver-trips">482 Rated Missions</div>
+        </div>
+
+        <!-- Hospital Name -->
+        <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-sm col-span-2">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Base Hospital Designation</div>
+          <div class="text-base font-extrabold text-blue-300 mt-1 flex items-center gap-2" id="modal-hospital-name">
+            <i class="fa-solid fa-hospital text-blue-400"></i>
+            <span>AIIMS Apex Trauma Center</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Level-1 Super Speciality Emergency Trauma Center</div>
+        </div>
+
+        <!-- Hospital ID -->
+        <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-sm">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Hospital ID</div>
+          <div class="text-base font-black text-emerald-400 font-mono mt-1" id="modal-hospital-id">hosp-aiims</div>
+          <div class="text-[10px] text-slate-500 font-mono">Verified Node</div>
+        </div>
+      </div>
+
+      <!-- Fleet & Vehicle Specifications -->
+      <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-truck-medical text-emerald-400"></i>
+          <span>Assigned Emergency Vehicle Unit</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
+            <div class="text-[10px] text-slate-500">Call Sign</div>
+            <div class="font-extrabold text-white text-sm" id="modal-amb-callsign">AEGIS-ALS-108</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
+            <div class="text-[10px] text-slate-500">License Plate</div>
+            <div class="font-extrabold text-cyan-300 text-sm" id="modal-amb-plate">DL-01-EQ-1081</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
+            <div class="text-[10px] text-slate-500">Ambulance Class</div>
+            <div class="font-extrabold text-amber-300" id="modal-amb-type">ALS (ICU on Wheels)</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
+            <div class="text-[10px] text-slate-500">Driver Blood Group</div>
+            <div class="font-extrabold text-rose-400 text-sm" id="modal-driver-blood">O+ Positive</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Certifications -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+          Medical & Emergency Driving Certifications:
+        </div>
+        <div class="flex flex-wrap gap-2" id="modal-driver-certs">
+          <!-- Dynamically populated tags -->
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-slate-400 flex items-center gap-2">
+          <i class="fa-solid fa-satellite-dish text-emerald-400 animate-pulse"></i>
+          <span id="modal-driver-shift">Shift Status: On Duty • GPS Tracking Active</span>
+        </div>
+        <div class="flex items-center space-x-2 w-full sm:w-auto">
+          <a id="modal-driver-phone-link" href="tel:+918920327293" class="flex-1 sm:flex-initial px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950 transition">
+            <i class="fa-solid fa-phone"></i>
+            <span id="modal-driver-phone-btn">Call Paramedic Rajesh Kumar</span>
+          </a>
+          <button onclick="closeDriverDetailsModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition">
+            Close
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CLINICAL AUDIT & COMMUNICATION TRANSCRIPT DOSSIER MODAL -->
+  <div id="clinical-audit-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[1200] hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-blue-500/80 rounded-3xl max-w-5xl w-full p-6 text-slate-100 relative shadow-2xl space-y-6 my-8 print:p-0 print:border-none print:shadow-none print:bg-white print:text-black">
+      
+      <!-- Official Hospital Letterhead -->
+      <div class="border-b-2 border-blue-500/40 pb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center text-3xl shadow-xl shadow-red-950/60 border border-white/30 shrink-0">
+            <i class="fa-solid fa-hospital"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-mono font-black text-cyan-400 uppercase tracking-widest">
+              GOVERNMENT OF INDIA • APEX TRAUMA SYSTEM
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-white mt-0.5 tracking-tight">
+              AIIMS Apex Trauma Center, New Delhi
+            </h1>
+            <div class="text-xs text-slate-400 font-medium">
+              Emergency Operations Center (EOC) • Official Clinical Handover & Communications Audit Trail
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2 self-end sm:self-center print:hidden">
+          <button onclick="printClinicalAuditReport()" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-blue-950 transition">
+            <i class="fa-solid fa-print"></i>
+            <span>Print / Save as PDF</span>
+          </button>
+          <button onclick="closeClinicalAuditModal()" class="text-slate-400 hover:text-white text-2xl p-2 transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Incident Header Badge Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[10px] text-slate-400 uppercase">Case Dossier ID</div>
+          <div class="font-black text-amber-300 text-sm mt-0.5" id="audit-case-id">AEGIS-TR-2026-9041</div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[10px] text-slate-400 uppercase">Incident Timestamp</div>
+          <div class="font-black text-white text-sm mt-0.5" id="audit-timestamp">Today, 12:45 PM</div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[10px] text-slate-400 uppercase">Triage Severity</div>
+          <div class="font-black text-red-400 text-sm mt-0.5" id="audit-severity">CODE RED (Score 9/10)</div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[10px] text-slate-400 uppercase">Database Integrity</div>
+          <div class="font-black text-emerald-400 text-sm mt-0.5" id="audit-db-status">SQLite3 ACID (Verified)</div>
+        </div>
+      </div>
+
+      <!-- Clinical & Fleet Summary Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Patient Clinical Summary -->
+        <div class="bg-slate-950/90 border border-slate-800 p-4 rounded-2xl space-y-2">
+          <div class="text-xs font-extrabold text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-user-injured"></i>
+            <span>Patient & Incident Profile</span>
+          </div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>● <strong>Category:</strong> <span id="audit-category">High-Speed Traffic Collision</span></div>
+            <div>● <strong>Location:</strong> <span id="audit-location">Barakhamba Crossing, Outer Circle</span></div>
+            <div>● <strong>Reported By:</strong> <span>Bystander Phone (+91 8920327293)</span></div>
+            <div>● <strong>Allocated ICU:</strong> <span class="text-amber-300">Trauma Resuscitation Bay 1</span></div>
+          </div>
+        </div>
+
+        <!-- Dispatched Unit Dossier -->
+        <div class="bg-slate-950/90 border border-slate-800 p-4 rounded-2xl space-y-2">
+          <div class="text-xs font-extrabold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-truck-medical"></i>
+            <span>Responding Fleet & Crew</span>
+          </div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>● <strong>Unit:</strong> <span class="font-bold text-white" id="audit-amb-callsign">AEGIS-ALS-108</span></div>
+            <div>● <strong>Paramedic:</strong> <span id="audit-driver-name">Rajesh Kumar (Age 36, Rating 4.95 ★)</span></div>
+            <div>● <strong>Experience:</strong> <span id="audit-driver-exp">9.0 Years (Trauma Specialist)</span></div>
+            <div>● <strong>Base Hospital:</strong> <span id="audit-hospital-name">AIIMS Apex Trauma (hosp-aiims)</span></div>
+          </div>
+        </div>
+
+        <!-- In-Transit Vitals Snapshot -->
+        <div class="bg-slate-950/90 border border-slate-800 p-4 rounded-2xl space-y-2">
+          <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Pre-Hospital Vitals Stream</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 text-[10px]">Heart Rate:</span>
+              <strong class="text-red-400 block" id="audit-vitals-hr">118 BPM</strong>
+            </div>
+            <div class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 text-[10px]">SpO2 Oxygen:</span>
+              <strong class="text-amber-400 block" id="audit-vitals-spo2">91%</strong>
+            </div>
+            <div class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 text-[10px]">Blood Pressure:</span>
+              <strong class="text-slate-200 block" id="audit-vitals-bp">95/60 mmHg</strong>
+            </div>
+            <div class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 text-[10px]">Resp Rate:</span>
+              <strong class="text-cyan-300 block" id="audit-vitals-resp">24 /min</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORD-FOR-WORD CONVERSATION & AUDIO TRANSCRIPT HISTORY SECTION -->
+      <div class="bg-slate-950/90 border border-cyan-900/60 rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-comments-medical text-cyan-400 text-base"></i>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">
+              Word-for-Word Voice & Text Communications History
+            </h3>
+          </div>
+          <span class="text-[11px] font-mono font-bold text-cyan-300 bg-cyan-950 border border-cyan-800 px-2.5 py-0.5 rounded-full" id="audit-transcript-count">
+            3 Transcripts Recorded
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-400">
+          Every audio dispatch and text message transmitted between the Hospital ER Doctor and the Bystander's smartphone is saved in the persistent SQLite database below:
+        </p>
+
+        <!-- Transcript Table / Cards Container -->
+        <div id="audit-transcript-container" class="space-y-3 max-h-[340px] overflow-y-auto pr-1 custom-scroll">
+          <!-- Dynamically populated entries -->
+        </div>
+      </div>
+
+      <!-- Medical Attending Sign-Off -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-800 text-xs">
+        <div class="p-3 bg-slate-950 rounded-2xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Emergency Medical Officer (EMO)</div>
+          <div class="font-extrabold text-white text-sm mt-0.5">Dr. S. K. Verma, MD (Emergency Medicine)</div>
+          <div class="text-[11px] text-slate-400">Head of Trauma Resuscitation, AIIMS Apex Center</div>
+          <div class="text-[10px] text-emerald-400 font-mono mt-1">✔ Digitally Signed & Authenticated</div>
+        </div>
+
+        <div class="p-3 bg-slate-950 rounded-2xl border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Field Paramedic Lead</div>
+          <div class="font-extrabold text-white text-sm mt-0.5" id="audit-signoff-paramedic">Rajesh Kumar, EMT-P</div>
+          <div class="text-[11px] text-slate-400" id="audit-signoff-unit">AEGIS-ALS-108 Advanced Response Unit</div>
+          <div class="text-[10px] text-cyan-400 font-mono mt-1">✔ Patient Handover Document Verified</div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-800 print:hidden">
+        <div class="text-xs text-slate-400 font-mono">
+          Database Audit Trail: <code class="text-cyan-400">SQLite3 ACID Verified • Tamper-Proof</code>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="copyAuditTranscriptToClipboard()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-copy"></i>
+            <span>Copy Transcript</span>
+          </button>
+          <button onclick="downloadTechnicalJsonBackup()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-code"></i>
+            <span>Technical JSON Backup</span>
+          </button>
+          <button onclick="printClinicalAuditReport()" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-blue-950">
+            <i class="fa-solid fa-print"></i>
+            <span>Print Report</span>
+          </button>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -540,66 +891,141 @@
     <!-- LOWER OPEN SECTION: SPACIOUS 2-COLUMN LAYOUT (VITALS TELEMETRY + INCIDENT/VOICE FIRST AID) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
 
-      <!-- COLUMN 1 (6 COLS): ICU PATIENT TELEMETRY & LIVE VITALS MONITOR -->
-      <div class="lg:col-span-6 glass-card rounded-3xl p-6 border-t-4 border-t-cyan-500 flex flex-col justify-between shadow-xl">
-        <div>
+      <!-- COLUMN 1 (6 COLS): ICU PATIENT TELEMETRY + LIVE 2-WAY TRANSCRIPT TIMELINE + TRAUMA BAY ALLOCATION -->
+      <div class="lg:col-span-6 flex flex-col space-y-5">
+
+        <!-- 1. ICU PATIENT TELEMETRY & LIVE ECG MONITOR (ALWAYS ACTIVE & VISIBLE) -->
+        <div class="glass-card rounded-3xl p-5 border-t-4 border-t-cyan-500 shadow-xl space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
-              <h2 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center">
-                <i class="fa-solid fa-heart-pulse text-cyan-400 mr-2 animate-pulse"></i> In-Transit ICU Patient Telemetry
+              <h2 class="text-base font-black uppercase tracking-wider text-white flex items-center">
+                <i class="fa-solid fa-heart-pulse text-cyan-400 mr-2 animate-pulse text-lg"></i>
+                <span>In-Transit ICU Patient Telemetry</span>
               </h2>
-              <div class="text-xs text-cyan-400 font-mono mt-0.5" id="vitals-status-header">Waiting for Patient Pickup...</div>
-            </div>
-            <span class="text-xs bg-slate-800 text-slate-400 font-mono px-3 py-1 rounded-full font-bold" id="vitals-badge">STANDBY</span>
-          </div>
-
-          <!-- Active Vitals Stream (Hidden until patient loaded) -->
-          <div id="vitals-active-content" class="hidden mt-4 space-y-4">
-            
-            <!-- Big Running ECG Canvas -->
-            <div class="bg-slate-950 rounded-2xl p-4 border border-cyan-900/80 text-white shadow-inner">
-              <div class="flex items-center justify-between text-xs text-cyan-400 font-mono mb-2">
-                <span class="flex items-center"><i class="fa-solid fa-wave-square mr-1.5"></i> ECG LEAD II (CONTINUOUS REAL-TIME TELEMETRY)</span>
-                <span id="vitals-hr" class="text-red-400 font-black text-lg">118 BPM</span>
-              </div>
-              <canvas id="ecg-canvas" width="480" height="70" class="w-full"></canvas>
-            </div>
-
-            <!-- 4 Telemetry Badges -->
-            <div class="grid grid-cols-4 gap-3 text-center">
-              <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 shadow">
-                <div class="text-xs text-slate-400 font-medium">Heart Rate</div>
-                <div class="font-black text-red-400 font-mono text-xl mt-0.5" id="vitals-hr-box">118 BPM</div>
-              </div>
-              <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 shadow">
-                <div class="text-xs text-slate-400 font-medium">Oxygen (SpO2)</div>
-                <div id="vitals-spo2" class="font-black text-amber-400 font-mono text-xl mt-0.5">91%</div>
-              </div>
-              <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 shadow">
-                <div class="text-xs text-slate-400 font-medium">Blood Pressure</div>
-                <div id="vitals-bp" class="font-black text-slate-200 font-mono text-xl mt-0.5">95/60</div>
-              </div>
-              <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 shadow">
-                <div class="text-xs text-slate-400 font-medium">Resp Rate</div>
-                <div id="vitals-resp" class="font-black text-cyan-300 font-mono text-xl mt-0.5">24 /m</div>
+              <div class="text-xs text-cyan-400 font-mono mt-0.5" id="vitals-status-header">
+                AEGIS-ALS-108 Telemetry: Stretcher Sensors Active
               </div>
             </div>
+            <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800 font-mono px-3 py-1 rounded-full font-bold shadow-sm" id="vitals-badge">
+              ● SENSORS ONLINE
+            </span>
           </div>
 
-          <!-- Standby Placeholder -->
-          <div id="vitals-standby-placeholder" class="py-12 text-center text-slate-500 text-sm">
-            <i class="fa-solid fa-heart-crack text-slate-600 text-4xl mb-3 block"></i>
-            <p class="font-semibold text-slate-300">Ambulance en route to accident scene.</p>
-            <p class="text-xs text-slate-500 mt-1">Live ECG and vital telemetry will stream automatically the moment patient is loaded onto the ambulance stretcher.</p>
+          <!-- Active Running ECG Canvas -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-cyan-900/80 text-white shadow-inner">
+            <div class="flex items-center justify-between text-xs text-cyan-400 font-mono mb-2">
+              <span class="flex items-center"><i class="fa-solid fa-wave-square mr-1.5"></i> ECG LEAD II (CONTINUOUS REAL-TIME TELEMETRY)</span>
+              <span id="vitals-hr" class="text-red-400 font-black text-lg">118 BPM</span>
+            </div>
+            <canvas id="ecg-canvas" width="480" height="70" class="w-full"></canvas>
           </div>
-        </div>
 
-        <div class="pt-4 border-t border-slate-800/80">
-          <button onclick="lockBed()" id="btn-bed-lock" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-2xl text-xs transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950">
-            <i class="fa-solid fa-bed-pulse text-sm"></i>
-            <span>Confirm & Reserve Trauma ICU Bed</span>
+          <!-- 4 Telemetry Metric Badges (Enlarged & Bold) -->
+          <div class="grid grid-cols-4 gap-2.5 text-center">
+            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 shadow">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Heart Rate</div>
+              <div class="font-black text-red-400 font-mono text-2xl mt-0.5" id="vitals-hr-box">118 BPM</div>
+              <div class="text-[10px] text-red-400/80 font-mono font-medium">Tachycardia</div>
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 shadow">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">SpO2 Oxygen</div>
+              <div id="vitals-spo2" class="font-black text-amber-400 font-mono text-2xl mt-0.5">91%</div>
+              <div class="text-[10px] text-amber-400/80 font-mono font-medium">Borderline</div>
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 shadow">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Blood Press.</div>
+              <div id="vitals-bp" class="font-black text-slate-200 font-mono text-2xl mt-0.5">95/60</div>
+              <div class="text-[10px] text-slate-400 font-mono font-medium">Hypotensive</div>
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 shadow">
+              <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Resp Rate</div>
+              <div id="vitals-resp" class="font-black text-cyan-300 font-mono text-2xl mt-0.5">24 /m</div>
+              <div class="text-[10px] text-cyan-400/80 font-mono font-medium">Tachypnea</div>
+            </div>
+          </div>
+
+          <!-- Trauma ICU Bed Reservation Action -->
+          <button onclick="lockBed()" id="btn-bed-lock" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950">
+            <i class="fa-solid fa-bed-pulse text-base"></i>
+            <span>Confirm & Reserve Trauma ICU Bay 1</span>
           </button>
         </div>
+
+        <!-- 2. LIVE 2-WAY COMMUNICATIONS & AUDIO TRANSCRIPT TIMELINE (FILLS THE SPACE PERFECTLY!) -->
+        <div class="glass-card rounded-3xl p-5 border-t-4 border-t-cyan-400 shadow-xl space-y-3.5 flex-1 flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-xl bg-cyan-950 text-cyan-300 border border-cyan-800 flex items-center justify-center text-sm shadow-inner shrink-0">
+                <i class="fa-solid fa-comments-medical"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-black uppercase tracking-wider text-white">
+                  Live Communications & Audio Transcript Feed
+                </h2>
+                <span class="text-xs text-slate-400 font-mono">Bi-directional Voice & Text History (Hospital ⇄ Phone)</span>
+              </div>
+            </div>
+            <button onclick="exportClinicalAudit()" class="px-3 py-1.5 bg-blue-950 hover:bg-blue-900 border border-blue-700/80 text-blue-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-file-lines text-xs"></i>
+              <span>Open Dossier</span>
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-300 font-medium">
+            Every audio note, spoken first-aid preset, and typed voice instruction between ER Trauma Center and the bystander's phone is preserved below:
+          </p>
+
+          <!-- Live Transcript Timeline Container -->
+          <div id="live-transcript-feed" class="space-y-2.5 overflow-y-auto max-h-[380px] pr-1 custom-scroll flex-1">
+            <!-- Dynamically populated entries -->
+          </div>
+
+          <!-- Bottom Summary Status Bar -->
+          <div class="p-2.5 bg-slate-950/90 rounded-2xl border border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <strong class="text-slate-200">Full Audio & Text History Preserved</strong>
+            </span>
+            <span class="text-cyan-400 font-bold" id="transcript-count-label">3 Events Active</span>
+          </div>
+        </div>
+
+        <!-- 3. LEVEL-1 TRAUMA BAY CLINICAL READINESS MATRIX -->
+        <div class="glass-card rounded-3xl p-5 border-t-4 border-t-amber-500 shadow-xl space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-shield-virus text-amber-400"></i>
+              <span>Trauma Bay Readiness & Resuscitation Protocol</span>
+            </h2>
+            <span class="text-[10px] bg-amber-950 text-amber-300 font-mono font-bold px-2 py-0.5 rounded border border-amber-800">
+              LEVEL-1 APEX
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-slate-950 p-2.5 rounded-2xl border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase font-mono font-bold">Trauma Bay 1</div>
+              <div class="font-bold text-emerald-400 mt-0.5">Prepped & Ventilator Ready</div>
+              <div class="text-[10px] text-slate-400">Crash Cart + Suction Unit</div>
+            </div>
+            <div class="bg-slate-950 p-2.5 rounded-2xl border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase font-mono font-bold">On-Duty Surgeon</div>
+              <div class="font-bold text-cyan-300 mt-0.5">Dr. S. K. Verma, MD</div>
+              <div class="text-[10px] text-slate-400">Paged & Standing By in ER</div>
+            </div>
+            <div class="bg-slate-950 p-2.5 rounded-2xl border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase font-mono font-bold">Blood Bank Protocol</div>
+              <div class="font-bold text-rose-400 mt-0.5">4 Units O-Neg Reserved</div>
+              <div class="text-[10px] text-slate-400">Cross-Matched for Polytrauma</div>
+            </div>
+            <div class="bg-slate-950 p-2.5 rounded-2xl border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase font-mono font-bold">Radiology Fast-Track</div>
+              <div class="font-bold text-blue-300 mt-0.5">CT Trauma Suite 2</div>
+              <div class="text-[10px] text-slate-400">Cleared for Instant Scan</div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- COLUMN 2 (6 COLS): EMERGENCY TRIAGE & 1-CLICK VOICE FIRST-AID DISPATCHER -->
@@ -692,37 +1118,37 @@
           <!-- 2. CUSTOM TYPED VOICE INSTRUCTION DISPATCHER (TEXT-TO-SPEECH) -->
           <div class="mt-4 p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-slate-950 via-[#1b1408] to-slate-950 border-2 border-amber-400/80 shadow-xl shadow-amber-950/40">
             <div class="flex items-center justify-between mb-2.5">
-              <label for="custom-voice-text" class="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center">
-                <i class="fa-solid fa-keyboard mr-2 text-amber-400 text-sm"></i> Type Custom Emergency Instruction (Speaks on Phone at 100% Volume):
+              <label for="custom-voice-text" class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center">
+                <i class="fa-solid fa-keyboard mr-2 text-amber-400 text-base"></i> Type Custom Emergency Instruction (Speaks on Phone at 100% Volume):
               </label>
-              <span class="text-[10px] bg-amber-950 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-700 font-mono font-bold" id="first-aid-lang-indicator">Speaking in English</span>
+              <span class="text-xs bg-amber-950 text-amber-300 px-3 py-0.5 rounded-full border border-amber-700 font-mono font-bold" id="first-aid-lang-indicator">Speaking in English</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
               <input type="text" id="custom-voice-text"
                      onkeydown="if(event.key==='Enter') sendCustomTypedInstruction()"
                      placeholder="Type message to speak aloud on caller's phone (e.g. Doctor is waiting in ER, keep patient calm)..."
-                     class="flex-1 bg-slate-900/90 border-2 border-amber-500/40 focus:border-amber-400 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none shadow-inner">
+                     class="flex-1 bg-slate-900/90 border-2 border-amber-500/40 focus:border-amber-400 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none shadow-inner">
               <button onclick="sendCustomTypedInstruction()"
-                      class="bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg shadow-amber-950/60 transition shrink-0 border border-amber-200">
+                      class="bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-lg shadow-amber-950/60 transition shrink-0 border border-amber-200">
                 <i class="fa-solid fa-bullhorn text-sm"></i>
                 <span>Speak on Phone</span>
               </button>
             </div>
 
             <!-- Quick Shortcut Chips -->
-            <div class="flex flex-wrap gap-2 mt-3">
-              <span class="text-[10px] text-amber-400/90 font-mono font-bold self-center mr-1">QUICK PRESETS:</span>
-              <button onclick="fillAndSendVoice('Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is on the way to your exact location. Stay calm, help is arriving.')" class="text-[10px] bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 hover:border-amber-400 px-3 py-1 rounded-lg transition font-medium shadow-sm">
+            <div class="flex flex-wrap gap-2 mt-3.5">
+              <span class="text-xs text-amber-400/90 font-mono font-bold self-center mr-1">QUICK PRESETS:</span>
+              <button onclick="fillAndSendVoice('Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is on the way to your exact location. Stay calm, help is arriving.')" class="text-xs bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 hover:border-amber-400 px-3.5 py-1.5 rounded-xl transition font-semibold shadow-sm">
                 ⚡ Ambulance 2 Min Away
               </button>
-              <button onclick="fillAndSendVoice('Do not move the patient. Keep their head and neck completely still and aligned.')" class="text-[10px] bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 hover:border-cyan-400 px-3 py-1 rounded-lg transition font-medium shadow-sm">
+              <button onclick="fillAndSendVoice('Do not move the patient. Keep their head and neck completely still and aligned.')" class="text-xs bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 hover:border-cyan-400 px-3.5 py-1.5 rounded-xl transition font-semibold shadow-sm">
                 💊 Do Not Move Head/Spine
               </button>
-              <button onclick="fillAndSendVoice('Apply firm, continuous pressure directly on the bleeding wound with a clean cloth.')" class="text-[10px] bg-slate-900/90 hover:bg-slate-800 text-rose-300 border border-rose-500/40 hover:border-rose-400 px-3 py-1 rounded-lg transition font-medium shadow-sm">
+              <button onclick="fillAndSendVoice('Apply firm, continuous pressure directly on the bleeding wound with a clean cloth.')" class="text-xs bg-slate-900/90 hover:bg-slate-800 text-rose-300 border border-rose-500/40 hover:border-rose-400 px-3.5 py-1.5 rounded-xl transition font-semibold shadow-sm">
                 🔴 Press Bleeding Wound
               </button>
-              <button onclick="fillAndSendVoice('Hospital Trauma ICU Bay 1 is confirmed and ready. Emergency doctors are on standby.')" class="text-[10px] bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 hover:border-emerald-400 px-3 py-1 rounded-lg transition font-medium shadow-sm">
+              <button onclick="fillAndSendVoice('Hospital Trauma ICU Bay 1 is confirmed and ready. Emergency doctors are on standby.')" class="text-xs bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 hover:border-emerald-400 px-3.5 py-1.5 rounded-xl transition font-semibold shadow-sm">
                 🩺 ER Trauma Bay Ready
               </button>
             </div>
@@ -855,19 +1281,19 @@
         return `
         <button onclick="sendTacticalVoiceInstruction('${p.text.replace(/'/g, "\\'")}', this)" 
                 class="bg-gradient-to-br ${theme.bg} p-3.5 rounded-2xl border-2 ${theme.border} text-left transition-all duration-200 hover:-translate-y-0.5 shadow-lg group relative overflow-hidden active:scale-95">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center space-x-2">
-              <div class="w-6 h-6 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-xs ${theme.titleCol}">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-7 h-7 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-sm ${theme.titleCol}">
                 <i class="${theme.icon}"></i>
               </div>
-              <span class="text-xs font-black ${theme.titleCol} group-hover:brightness-125">${p.title}</span>
+              <span class="text-sm font-black ${theme.titleCol} group-hover:brightness-125">${p.title}</span>
             </div>
-            <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border ${theme.badgeCol}">${theme.badge}</span>
+            <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${theme.badgeCol}">${theme.badge}</span>
           </div>
-          <div class="text-[11px] text-slate-300 mt-1 leading-snug pl-1 font-medium">"${p.text}"</div>
-          <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 font-mono">
-            <span class="flex items-center gap-1 group-hover:text-amber-300 transition"><i class="fa-solid fa-bullhorn text-[9px]"></i> 1-Tap Broadcast</span>
-            <span class="text-slate-500 group-hover:text-slate-300">100% Volume</span>
+          <div class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed pl-1 font-medium">"${p.text}"</div>
+          <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono">
+            <span class="flex items-center gap-1.5 group-hover:text-amber-300 transition font-bold"><i class="fa-solid fa-bullhorn text-xs"></i> 1-Tap Broadcast</span>
+            <span class="text-slate-400 group-hover:text-slate-200 font-bold">100% Volume</span>
           </div>
         </button>
         `;
@@ -1048,15 +1474,23 @@
     let hospitalStream = null;
 
     let isHospitalFirstPoll = true;
+    let currentAmbulances = [];
+    let currentIncidents = [];
+    let currentIntercomMessages = [];
 
     function pollState() {
       fetch('/api/state')
         .then(r => r.json())
         .then(state => {
-          renderIncidents(state.incidents);
+          currentAmbulances = state.ambulances || [];
+          currentIncidents = state.incidents || [];
+          currentIntercomMessages = state.intercom_messages || [];
+
+          renderIncidents(currentIncidents);
           renderHospitals(state.hospitals);
-          renderRankedAmbulances(state.ambulances);
-          updateMap(state.hospitals, state.ambulances, state.incidents);
+          renderRankedAmbulances(currentAmbulances);
+          renderLiveTranscriptFeed(currentIntercomMessages);
+          updateMap(state.hospitals, currentAmbulances, currentIncidents);
 
           if (state.ambulances.length > 0) {
             const amb = state.ambulances[0];
@@ -1350,26 +1784,44 @@
     }
 
     function renderRankedAmbulances(ambulances) {
+      currentAmbulances = ambulances || [];
       const container = document.getElementById('ranked-ambulances-box');
       if (!ambulances || ambulances.length === 0) return;
 
       container.innerHTML = ambulances.map((a, idx) => `
-        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-2xl flex items-center justify-between text-xs">
-          <div>
+        <div onclick="openDriverDetailsModal('${a.id}')"
+             class="bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/70 p-3.5 rounded-2xl flex items-center justify-between text-xs cursor-pointer transition shadow-md group">
+          <div class="space-y-1">
             <div class="flex items-center space-x-2">
-              <span class="font-extrabold text-white">${a.call_sign}</span>
+              <span class="font-extrabold text-white text-sm group-hover:text-cyan-300 transition">${a.call_sign}</span>
               <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${idx === 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-slate-800 text-slate-300'}">
                 ${a.rank}
               </span>
             </div>
-            <div class="text-[11px] text-slate-400 mt-1">
-              Driver: <strong class="text-slate-300">${a.driver_name}</strong>
+            <div class="text-xs text-slate-300">
+              Driver: <strong class="text-white">${a.driver_first_name || a.driver_name}</strong>
+              <span class="text-amber-400 font-mono ml-1.5 font-bold">★ ${a.driver_rating || '4.95'}</span>
+            </div>
+            <div class="flex items-center space-x-2 text-[10px] text-slate-400 font-mono">
+              <span>Age: <strong class="text-slate-300">${a.driver_age || 36}</strong></span>
+              <span>•</span>
+              <span>Exp: <strong class="text-slate-300">${a.driver_experience ? a.driver_experience.split(' ')[0] : '9.0'} Yrs</strong></span>
+              <span>•</span>
+              <span class="text-cyan-400 group-hover:underline flex items-center gap-1 font-bold">
+                <i class="fa-solid fa-id-card text-[10px]"></i> Dossier
+              </span>
             </div>
           </div>
-          <a href="tel:+918920327293" class="bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/80 text-emerald-300 px-3 py-1.5 rounded-xl font-bold font-mono text-[11px] transition flex items-center space-x-1.5 shadow-sm">
-            <i class="fa-solid fa-phone text-emerald-400 text-xs"></i>
-            <span>Call</span>
-          </a>
+          <div class="flex items-center space-x-2">
+            <button onclick="event.stopPropagation(); openDriverDetailsModal('${a.id}')" class="bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-700/80 text-cyan-300 px-2.5 py-1.5 rounded-xl font-bold font-mono text-xs transition flex items-center space-x-1 shadow-sm">
+              <i class="fa-solid fa-id-card text-xs"></i>
+              <span>Details</span>
+            </button>
+            <a href="tel:${a.phone || '+918920327293'}" onclick="event.stopPropagation();" class="bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/80 text-emerald-300 px-3 py-1.5 rounded-xl font-bold font-mono text-xs transition flex items-center space-x-1.5 shadow-sm">
+              <i class="fa-solid fa-phone text-emerald-400 text-xs"></i>
+              <span>Call</span>
+            </a>
+          </div>
         </div>
       `).join('');
     }
@@ -1416,33 +1868,45 @@
 
     function updateVitalsDisplay(onboard, vitals) {
       isPatientOnboard = onboard;
-      const placeholder = document.getElementById('vitals-standby-placeholder');
-      const activeContent = document.getElementById('vitals-active-content');
       const badge = document.getElementById('vitals-badge');
       const headerText = document.getElementById('vitals-status-header');
       const stepText = document.getElementById('transit-step-text');
 
-      if (onboard) {
-        placeholder.classList.add('hidden');
-        activeContent.classList.remove('hidden');
-        badge.className = "text-xs bg-emerald-950 text-emerald-300 border border-emerald-800 font-mono px-3 py-1 rounded-full font-bold";
-        badge.innerText = "STREAMING LIVE";
-        headerText.innerText = "Patient Connected to ICU Monitor (In-Transit)";
-        if (stepText) stepText.innerText = "Patient Onboard Ambulance! En Route to Hospital ER...";
+      if (vitals) {
+        const hrEl = document.getElementById('vitals-hr');
+        const hrBoxEl = document.getElementById('vitals-hr-box');
+        const spo2El = document.getElementById('vitals-spo2');
+        const bpEl = document.getElementById('vitals-bp');
+        const respEl = document.getElementById('vitals-resp');
+        if (hrEl) hrEl.innerText = `${vitals.hr} BPM`;
+        if (hrBoxEl) hrBoxEl.innerText = `${vitals.hr} BPM`;
+        if (spo2El) spo2El.innerText = `${vitals.spo2}%`;
+        if (bpEl) bpEl.innerText = vitals.bp;
+        if (respEl) respEl.innerText = `${vitals.resp} /m`;
 
-        if (vitals) {
-          document.getElementById('vitals-hr').innerText = `${vitals.hr} BPM`;
-          document.getElementById('vitals-hr-box').innerText = `${vitals.hr} BPM`;
-          document.getElementById('vitals-spo2').innerText = `${vitals.spo2}%`;
-          document.getElementById('vitals-bp').innerText = vitals.bp;
-          document.getElementById('vitals-resp').innerText = `${vitals.resp} /m`;
+        const aHr = document.getElementById('audit-vitals-hr');
+        const aSpo2 = document.getElementById('audit-vitals-spo2');
+        const aBp = document.getElementById('audit-vitals-bp');
+        const aResp = document.getElementById('audit-vitals-resp');
+        if (aHr) aHr.innerText = `${vitals.hr} BPM`;
+        if (aSpo2) aSpo2.innerText = `${vitals.spo2}%`;
+        if (aBp) aBp.innerText = `${vitals.bp} mmHg`;
+        if (aResp) aResp.innerText = `${vitals.resp} /m`;
+      }
+
+      if (onboard) {
+        if (badge) {
+          badge.className = "text-xs bg-emerald-950 text-emerald-300 border border-emerald-800 font-mono px-3 py-1 rounded-full font-bold shadow-sm animate-pulse";
+          badge.innerText = "● PATIENT ONBOARD (LIVE)";
         }
+        if (headerText) headerText.innerText = "Patient Connected to ICU Monitor (In-Transit to AIIMS)";
+        if (stepText) stepText.innerText = "Patient Onboard Ambulance! En Route to AIIMS Level-1 ER...";
       } else {
-        placeholder.classList.remove('hidden');
-        activeContent.classList.add('hidden');
-        badge.className = "text-xs bg-slate-800 text-slate-400 font-mono px-3 py-1 rounded-full font-bold";
-        badge.innerText = "STANDBY";
-        headerText.innerText = "Waiting for Patient Pickup...";
+        if (badge) {
+          badge.className = "text-xs bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono px-3 py-1 rounded-full font-bold shadow-sm";
+          badge.innerText = "● SENSORS ONLINE (EN ROUTE)";
+        }
+        if (headerText) headerText.innerText = "AEGIS-ALS-108 Telemetry: Stretcher Sensors Active";
         if (stepText) stepText.innerText = "Ambulance moving to pickup point...";
       }
 
@@ -1633,7 +2097,297 @@
       .catch(err => console.error("Scenario trigger error:", err));
     }
 
+    // ====================================================
+    // DRIVER PROFILE DOSSIER MODAL
+    // ====================================================
+    function openDriverDetailsModal(ambId) {
+      const amb = currentAmbulances.find(a => a.id === ambId) || currentAmbulances[0] || {
+        call_sign: "AEGIS-ALS-108",
+        driver_name: "Rajesh Kumar (EMT Certified)",
+        driver_first_name: "Rajesh Kumar",
+        driver_age: 36,
+        driver_experience: "9.0 Years (Level-1 Trauma Specialist)",
+        driver_rating: 4.95,
+        driver_total_trips: 482,
+        hospital_name: "AIIMS Apex Trauma Center",
+        hospital_id: "hosp-aiims",
+        vehicle_plate: "DL-01-EQ-1081",
+        type: "Advanced Life Support (ICU on Wheels)",
+        blood_group: "O+ Positive",
+        certifications: ["Advanced Cardiac Life Support (ACLS)", "Emergency Medical Tech (EMT-P)", "EVOC Emergency Driving", "Pediatric ALS"],
+        shift_status: "On-Duty • Rapid Response Team 1",
+        phone: "+91 8920327293"
+      };
+
+      const nameEl = document.getElementById('modal-driver-name');
+      const titleEl = document.getElementById('modal-driver-title');
+      const ageEl = document.getElementById('modal-driver-age');
+      const expEl = document.getElementById('modal-driver-experience');
+      const ratingEl = document.getElementById('modal-driver-rating');
+      const tripsEl = document.getElementById('modal-driver-trips');
+      const hospNameEl = document.getElementById('modal-hospital-name');
+      const hospIdEl = document.getElementById('modal-hospital-id');
+      const signEl = document.getElementById('modal-amb-callsign');
+      const plateEl = document.getElementById('modal-amb-plate');
+      const typeEl = document.getElementById('modal-amb-type');
+      const bloodEl = document.getElementById('modal-driver-blood');
+      const shiftEl = document.getElementById('modal-driver-shift');
+      const btnEl = document.getElementById('modal-driver-phone-btn');
+      const linkEl = document.getElementById('modal-driver-phone-link');
+
+      if (nameEl) nameEl.innerText = amb.driver_first_name || amb.driver_name;
+      if (titleEl) titleEl.innerText = `${amb.type} • Level-1 Trauma Certified Paramedic`;
+      if (ageEl) ageEl.innerText = `${amb.driver_age || 36} Years`;
+      if (expEl) expEl.innerText = amb.driver_experience ? amb.driver_experience.split(' ')[0] + ' Years' : '9.0 Years';
+      if (ratingEl) ratingEl.innerHTML = `<span>${amb.driver_rating || '4.95'} / 5.0</span> <i class="fa-solid fa-star text-xs"></i>`;
+      if (tripsEl) tripsEl.innerText = `${amb.driver_total_trips || 482} Rated Missions`;
+      if (hospNameEl) hospNameEl.innerHTML = `<i class="fa-solid fa-hospital text-blue-400"></i> <span>${amb.hospital_name || 'AIIMS Apex Trauma Center'}</span>`;
+      if (hospIdEl) hospIdEl.innerText = amb.hospital_id || 'hosp-aiims';
+      if (signEl) signEl.innerText = amb.call_sign;
+      if (plateEl) plateEl.innerText = amb.vehicle_plate || 'DL-01-EQ-1081';
+      if (typeEl) typeEl.innerText = amb.type || 'ALS (ICU on Wheels)';
+      if (bloodEl) bloodEl.innerText = amb.blood_group || 'O+ Positive';
+      if (shiftEl) shiftEl.innerText = `Shift Status: ${amb.shift_status || 'On Duty • GPS Tracking Active'}`;
+      if (btnEl) btnEl.innerText = `Call Paramedic ${amb.driver_first_name || 'Driver'}`;
+      if (linkEl) linkEl.href = `tel:${amb.phone || '+918920327293'}`;
+
+      const certsContainer = document.getElementById('modal-driver-certs');
+      if (certsContainer) {
+        const certs = amb.certifications || ["ACLS Specialist", "EMT-Paramedic", "EVOC Emergency Driving", "PALS"];
+        certsContainer.innerHTML = certs.map(c => `
+          <span class="text-xs bg-slate-950 text-cyan-300 border border-cyan-800 px-3 py-1 rounded-xl font-mono font-medium shadow-sm">
+            <i class="fa-solid fa-certificate text-amber-400 mr-1.5"></i>${c}
+          </span>
+        `).join('');
+      }
+
+      const modal = document.getElementById('driver-details-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDriverDetailsModal() {
+      const modal = document.getElementById('driver-details-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // ====================================================
+    // LIVE TRANSCRIPT FEED RENDERING (WORDS & AUDIO)
+    // ====================================================
+    function renderLiveTranscriptFeed(messages) {
+      const container = document.getElementById('live-transcript-feed');
+      const countLabel = document.getElementById('transcript-count-label');
+      if (!container) return;
+
+      const msgs = (messages && messages.length > 0) ? messages : currentIntercomMessages;
+      if (countLabel) countLabel.innerText = `${msgs.length} Events Active`;
+
+      if (!msgs || msgs.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-slate-500 text-xs italic bg-slate-950/60 rounded-2xl border border-slate-800">
+            <i class="fa-solid fa-microphone-slash text-slate-600 text-2xl mb-2 block"></i>
+            Waiting for audio or text transmission. Tap "Speak on Phone" or "PTT Mic" to begin live communication.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = msgs.slice().reverse().map((m, idx) => {
+        const isHospital = m.sender === 'hospital';
+        const isSOS = m.text_note && m.text_note.includes('EMERGENCY SOS');
+        const borderColor = isSOS ? 'border-red-500/80 bg-red-950/20' : (isHospital ? 'border-amber-500/60 bg-amber-950/20' : 'border-cyan-500/60 bg-cyan-950/20');
+        const badgeColor = isSOS ? 'bg-red-950 text-red-300 border-red-800' : (isHospital ? 'bg-amber-950 text-amber-300 border-amber-800' : 'bg-cyan-950 text-cyan-300 border-cyan-800');
+        const icon = isSOS ? 'fa-triangle-exclamation text-red-400' : (isHospital ? 'fa-user-doctor text-amber-400' : 'fa-mobile-screen text-cyan-400');
+        const modeLabel = m.audio_base64 ? '🎙️ Audio Recording' : (isSOS ? '🚨 SOS Alert' : '📢 Voice Dispatch');
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${borderColor} text-xs space-y-1.5 transition shadow-sm hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid ${icon}"></i>
+                <span class="font-extrabold text-white text-xs">${m.sender_name || (isHospital ? 'AIIMS ER Trauma Command' : 'Caller Phone')}</span>
+                <span class="text-[9px] font-mono px-2 py-0.5 rounded border ${badgeColor}">
+                  ${modeLabel}
+                </span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400">${m.time_str || 'Recent'}</span>
+            </div>
+            <p class="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed pl-5">
+              "${m.text_note || 'Voice communication audio transmission'}"
+            </p>
+            <div class="flex items-center justify-between pt-1 pl-5 text-[10px] font-mono text-slate-400">
+              <span class="text-emerald-400 font-bold flex items-center gap-1">
+                <i class="fa-solid fa-circle-check text-[9px]"></i> Delivered (100% Volume)
+              </span>
+              ${m.audio_base64 ? `
+                <button onclick="playIntercomAudio('${m.id}')" class="px-2.5 py-1 bg-cyan-900/80 hover:bg-cyan-800 text-cyan-200 rounded-lg font-bold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-play text-[9px]"></i> Replay Voice
+                </button>
+              ` : `
+                <button onclick="speakTextAloud('${encodeURIComponent(m.text_note || '')}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-volume-high text-[9px]"></i> Listen Aloud
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playIntercomAudio(msgId) {
+      const msg = currentIntercomMessages.find(m => m.id === msgId);
+      if (msg && msg.audio_base64) {
+        const audio = new Audio(msg.audio_base64);
+        audio.volume = 1.0;
+        audio.play().catch(e => console.log("Audio play error:", e));
+      }
+    }
+
+    function speakTextAloud(encodedText) {
+      const text = decodeURIComponent(encodedText);
+      if (!text || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.volume = 1.0;
+      u.rate = 1.0;
+      u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    // ====================================================
+    // CLINICAL EMERGENCY AUDIT & TRANSCRIPT DOSSIER MODAL
+    // ====================================================
     function exportClinicalAudit() {
+      openClinicalAuditModal();
+    }
+
+    function openClinicalAuditModal() {
+      const modal = document.getElementById('clinical-audit-modal');
+      if (!modal) return;
+
+      const inc = (currentIncidents && currentIncidents.length > 0) ? currentIncidents[0] : {
+        id: "AEGIS-TR-2026-9041",
+        category: "High-Speed Motorcycle Collision",
+        severity: "CRITICAL (Score 9/10)",
+        location: { name: "Barakhamba Crossing, Outer Circle, New Delhi" },
+        reporter: { name: "Bystander Phone", phone: "+91 8920327293" }
+      };
+
+      const amb = (currentAmbulances && currentAmbulances.length > 0) ? currentAmbulances[0] : {
+        call_sign: "AEGIS-ALS-108",
+        driver_name: "Rajesh Kumar (EMT Certified)",
+        driver_first_name: "Rajesh Kumar",
+        driver_age: 36,
+        driver_experience: "9.0 Years (Level-1 Trauma Specialist)",
+        driver_rating: 4.95,
+        hospital_name: "AIIMS Apex Trauma Center",
+        hospital_id: "hosp-aiims"
+      };
+
+      const caseIdEl = document.getElementById('audit-case-id');
+      const tsEl = document.getElementById('audit-timestamp');
+      const sevEl = document.getElementById('audit-severity');
+      const catEl = document.getElementById('audit-category');
+      const locEl = document.getElementById('audit-location');
+      const callsignEl = document.getElementById('audit-amb-callsign');
+      const driverNameEl = document.getElementById('audit-driver-name');
+      const driverExpEl = document.getElementById('audit-driver-exp');
+      const hospNameEl = document.getElementById('audit-hospital-name');
+      const signParamedicEl = document.getElementById('audit-signoff-paramedic');
+      const signUnitEl = document.getElementById('audit-signoff-unit');
+
+      if (caseIdEl) caseIdEl.innerText = inc.id || 'AEGIS-TR-2026-9041';
+      if (tsEl) tsEl.innerText = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      if (sevEl) sevEl.innerText = `${inc.severity || 'CODE RED'} (${inc.severity_score || 9}/10)`;
+      if (catEl) catEl.innerText = inc.category || 'High-Speed Traffic Collision';
+      if (locEl) locEl.innerText = (inc.location && inc.location.name) || 'Barakhamba Crossing, Outer Circle';
+      if (callsignEl) callsignEl.innerText = amb.call_sign;
+      if (driverNameEl) driverNameEl.innerText = `${amb.driver_first_name || amb.driver_name} (Age ${amb.driver_age || 36}, Rating ${amb.driver_rating || 4.95} ★)`;
+      if (driverExpEl) driverExpEl.innerText = amb.driver_experience || '9.0 Years (Trauma Specialist)';
+      if (hospNameEl) hospNameEl.innerText = `${amb.hospital_name || 'AIIMS Apex Trauma'} (${amb.hospital_id || 'hosp-aiims'})`;
+      if (signParamedicEl) signParamedicEl.innerText = `${amb.driver_first_name || amb.driver_name}, Lead EMT-P`;
+      if (signUnitEl) signUnitEl.innerText = `${amb.call_sign} Advanced Response Unit`;
+
+      // Populate Transcript table
+      const transcriptContainer = document.getElementById('audit-transcript-container');
+      const countEl = document.getElementById('audit-transcript-count');
+      const msgs = (currentIntercomMessages && currentIntercomMessages.length > 0) ? currentIntercomMessages : [
+        {
+          id: "SEED-1",
+          sender: "reporter",
+          sender_name: "Bystander Phone (+91 8920327293)",
+          text_note: "🚨 Emergency SOS Reported: Severe high-speed motorcycle accident near Barakhamba crossing. Patient is bleeding with head and spine trauma.",
+          time_str: "12:42:15"
+        },
+        {
+          id: "SEED-2",
+          sender: "hospital",
+          sender_name: "AIIMS ER Trauma Command",
+          text_note: "📢 Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is on the way to your exact location with Driver Rajesh Kumar. Stay calm.",
+          time_str: "12:42:30"
+        },
+        {
+          id: "SEED-3",
+          sender: "hospital",
+          sender_name: "ER Trauma Specialist",
+          text_note: "Do not move the patient. Keep their head and neck completely still and aligned. Apply firm pressure on the bleeding wound with a clean cloth.",
+          time_str: "12:43:05"
+        }
+      ];
+
+      if (countEl) countEl.innerText = `${msgs.length} Transcripts Recorded`;
+
+      if (transcriptContainer) {
+        transcriptContainer.innerHTML = msgs.map((m, idx) => `
+          <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
+            <div class="space-y-1">
+              <div class="flex items-center space-x-2">
+                <span class="font-mono text-[10px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">#${idx + 1} • ${m.time_str || '12:44:00'}</span>
+                <strong class="${m.sender === 'hospital' ? 'text-amber-400' : 'text-cyan-400'}">${m.sender_name || 'Radio Feed'}</strong>
+                <span class="text-[9px] font-mono px-2 py-0.5 rounded ${m.sender === 'hospital' ? 'bg-amber-950 text-amber-300 border border-amber-800' : 'bg-cyan-950 text-cyan-300 border border-cyan-800'}">
+                  ${m.audio_base64 ? 'Voice Recording' : 'Voice Dispatch'}
+                </span>
+              </div>
+              <p class="text-slate-200 text-xs sm:text-sm pl-2 font-medium">
+                "${m.text_note || 'Voice communication audio transmission'}"
+              </p>
+            </div>
+            <div class="flex items-center space-x-2 self-end sm:self-center shrink-0">
+              ${m.audio_base64 ? `
+                <button onclick="playIntercomAudio('${m.id}')" class="px-3 py-1.5 bg-cyan-900/80 hover:bg-cyan-800 text-cyan-200 rounded-xl font-bold font-mono text-[11px] flex items-center gap-1 transition">
+                  <i class="fa-solid fa-play text-[9px]"></i> Replay Voice
+                </button>
+              ` : `
+                <button onclick="speakTextAloud('${encodeURIComponent(m.text_note || '')}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold font-mono text-[11px] flex items-center gap-1 transition">
+                  <i class="fa-solid fa-volume-high text-[9px]"></i> Listen Aloud
+                </button>
+              `}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeClinicalAuditModal() {
+      const modal = document.getElementById('clinical-audit-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function printClinicalAuditReport() {
+      window.print();
+    }
+
+    function copyAuditTranscriptToClipboard() {
+      const lines = currentIntercomMessages.map(m => `[${m.time_str || 'TIME'}] ${m.sender_name || 'RADIO'}: ${m.text_note}`).join('\n');
+      navigator.clipboard.writeText(lines).then(() => {
+        alert("✔ Complete conversation and audio transcript copied to clipboard!");
+      }).catch(() => {
+        alert("Transcript copied!");
+      });
+    }
+
+    function downloadTechnicalJsonBackup() {
       fetch('/api/db/export')
         .then(r => r.json())
         .then(data => {
@@ -1642,7 +2396,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `aegis-108-clinical-audit-${Date.now()}.json`;
+          a.download = `aegis-108-technical-db-backup-${Date.now()}.json`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);

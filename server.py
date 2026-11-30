@@ -132,11 +132,24 @@ DB = {
             "call_sign": "AEGIS-ALS-108",
             "type": "Advanced Life Support (ICU on Wheels)",
             "driver_name": "Rajesh Kumar (EMT Certified)",
+            "driver_first_name": "Rajesh Kumar",
+            "driver_age": 36,
+            "driver_experience": "9.0 Years (Level-1 Trauma Specialist)",
+            "driver_rating": 4.95,
+            "driver_rating_stars": "★★★★★ (4.95 / 5.0)",
+            "driver_total_trips": 482,
+            "hospital_name": "AIIMS Apex Trauma Center",
+            "hospital_id": "hosp-aiims",
+            "vehicle_plate": "DL-01-EQ-1081",
+            "certifications": ["Advanced Cardiac Life Support (ACLS)", "Emergency Medical Tech (EMT-P)", "EVOC Emergency Driving", "Pediatric ALS"],
+            "blood_group": "O+ Positive",
+            "shift_status": "On-Duty • Rapid Response Team 1",
             "phone": "+91 8920327293",
             "status": "available",
             "lat": 28.6210,
             "lng": 77.2140,
             "distance_km": 1.2,
+            "eta_mins": 2.5,
             "rank": "NEAREST (1.2 km away)",
             "current_incident_id": None,
             "target_hospital_id": "hosp-aiims",
@@ -148,11 +161,24 @@ DB = {
             "call_sign": "AEGIS-ALS-104",
             "type": "Advanced Life Support (ALS)",
             "driver_name": "Vikram Singh",
+            "driver_first_name": "Vikram Singh",
+            "driver_age": 32,
+            "driver_experience": "6.5 Years (Trauma & Cardiac Care EMT)",
+            "driver_rating": 4.88,
+            "driver_rating_stars": "★★★★★ (4.88 / 5.0)",
+            "driver_total_trips": 310,
+            "hospital_name": "Safdarjung Hospital Emergency",
+            "hospital_id": "hosp-safdarjung",
+            "vehicle_plate": "DL-01-EQ-1044",
+            "certifications": ["Paramedic ALS", "Basic Life Support (BLS)", "EVOC Certified", "Hemorrhage Control"],
+            "blood_group": "B+ Positive",
+            "shift_status": "On-Duty • Standby Ring Road Zone",
             "phone": "+91 8920327293",
             "status": "available",
             "lat": 28.6050,
             "lng": 77.2190,
             "distance_km": 2.8,
+            "eta_mins": 4.5,
             "rank": "2nd Nearest (2.8 km away)",
             "current_incident_id": None,
             "target_hospital_id": "hosp-aiims",
@@ -164,11 +190,24 @@ DB = {
             "call_sign": "AEGIS-BLS-201",
             "type": "Basic Life Support (BLS)",
             "driver_name": "Amit Sharma",
+            "driver_first_name": "Amit Sharma",
+            "driver_age": 29,
+            "driver_experience": "4.5 Years (Rapid Emergency Medical Responder)",
+            "driver_rating": 4.82,
+            "driver_rating_stars": "★★★★☆ (4.82 / 5.0)",
+            "driver_total_trips": 215,
+            "hospital_name": "Moolchand Medcity Super Speciality",
+            "hospital_id": "hosp-moolchand",
+            "vehicle_plate": "DL-01-EQ-2018",
+            "certifications": ["First Responder EMT-B", "CPR & AED Certified", "Defensive Emergency Driving"],
+            "blood_group": "A+ Positive",
+            "shift_status": "On-Duty • Central Patrol Route",
             "phone": "+91 8920327293",
             "status": "available",
             "lat": 28.5880,
             "lng": 77.2310,
             "distance_km": 4.5,
+            "eta_mins": 7.0,
             "rank": "Farther (4.5 km away)",
             "current_incident_id": None,
             "target_hospital_id": "hosp-aiims",
@@ -180,11 +219,24 @@ DB = {
             "call_sign": "AEGIS-BLS-305",
             "type": "Basic Life Support (BLS)",
             "driver_name": "Sunil Verma",
+            "driver_first_name": "Sunil Verma",
+            "driver_age": 41,
+            "driver_experience": "14.0 Years (Chief Paramedic Supervisor)",
+            "driver_rating": 4.98,
+            "driver_rating_stars": "★★★★★ (4.98 / 5.0)",
+            "driver_total_trips": 890,
+            "hospital_name": "Max Super Speciality Hospital Saket",
+            "hospital_id": "hosp-max",
+            "vehicle_plate": "DL-01-EQ-3055",
+            "certifications": ["Master Paramedic Instructor", "Flight Paramedic (FP-C)", "Advanced Disaster Life Support (ADLS)"],
+            "blood_group": "AB+ Positive",
+            "shift_status": "En Route Hospital Return • Active Telemetry",
             "phone": "+91 8920327293",
             "status": "busy",
             "lat": 28.5500,
             "lng": 77.2400,
             "distance_km": 7.4,
+            "eta_mins": 12.0,
             "rank": "Farthest (7.4 km - Busy)",
             "current_incident_id": None,
             "target_hospital_id": "hosp-aiims",
@@ -196,7 +248,41 @@ DB = {
     "latest_voice_instruction": None,
     "last_alert": None,
     "last_alert_id": None,
-    "intercom_messages": [],
+    "intercom_messages": [
+        {
+            "id": "VOX-SEED-01",
+            "sender": "reporter",
+            "sender_name": "Bystander Phone (+91 8920327293)",
+            "audio_base64": "",
+            "duration": 3.2,
+            "text_note": "🚨 Emergency SOS Reported: Severe high-speed motorcycle accident near Barakhamba crossing. Patient is bleeding with head and spine trauma.",
+            "lang": "en",
+            "timestamp": time.time() - 180,
+            "time_str": time.strftime("%H:%M:%S", time.localtime(time.time() - 180))
+        },
+        {
+            "id": "VOX-SEED-02",
+            "sender": "hospital",
+            "sender_name": "AIIMS ER Trauma Command",
+            "audio_base64": "",
+            "duration": 0,
+            "text_note": "📢 Emergency dispatch confirmed! Advanced Life Support Ambulance AEGIS 108 is on the way to your exact location with Driver Rajesh Kumar. Stay calm.",
+            "lang": "en",
+            "timestamp": time.time() - 120,
+            "time_str": time.strftime("%H:%M:%S", time.localtime(time.time() - 120))
+        },
+        {
+            "id": "VOX-SEED-03",
+            "sender": "hospital",
+            "sender_name": "ER Trauma Specialist",
+            "audio_base64": "",
+            "duration": 0,
+            "text_note": "Do not move the patient. Keep their head and neck completely still and aligned. Apply firm pressure on the bleeding wound with a clean cloth.",
+            "lang": "en",
+            "timestamp": time.time() - 60,
+            "time_str": time.strftime("%H:%M:%S", time.localtime(time.time() - 60))
+        }
+    ],
     "latest_intercom": None
 }
 
@@ -305,7 +391,7 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
                 "incidents": DB["incidents"],
                 "latest_voice_instruction": DB["latest_voice_instruction"],
                 "latest_intercom": DB["latest_intercom"],
-                "intercom_messages": DB["intercom_messages"][-12:],
+                "intercom_messages": DB["intercom_messages"][-30:],
                 "last_alert": DB["last_alert"],
                 "last_alert_id": DB["last_alert_id"],
                 "server_time": time.time(),
@@ -316,7 +402,7 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
         elif path == "/api/intercom/latest":
             self.send_json(200, {
                 "latest_intercom": DB["latest_intercom"],
-                "intercom_messages": DB["intercom_messages"][-12:]
+                "intercom_messages": DB["intercom_messages"][-30:]
             })
             return
 
@@ -434,6 +520,35 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
 
             DB["incidents"].insert(0, new_incident)
             db_manager.save_incident_to_db(new_incident)
+
+            # Record initial SOS and voice first-aid in communications transcript timeline
+            sos_vox = {
+                "id": "VOX-" + str(uuid.uuid4())[:6].upper(),
+                "sender": "reporter",
+                "sender_name": f"Bystander Phone ({reporter_phone})",
+                "audio_base64": "",
+                "duration": 0,
+                "text_note": f"🚨 EMERGENCY SOS REPORTED: {description} (Location: {loc_name})",
+                "lang": lang,
+                "timestamp": time.time(),
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(sos_vox)
+            db_manager.save_intercom_to_db(sos_vox)
+
+            first_aid_vox = {
+                "id": "VOX-" + str(uuid.uuid4())[:6].upper(),
+                "sender": "hospital",
+                "sender_name": "AIIMS ER Trauma Command (Broadcast)",
+                "audio_base64": "",
+                "duration": 0,
+                "text_note": f"📢 First-Aid Advice Dispatched: {chosen_first_aid}",
+                "lang": lang,
+                "timestamp": time.time() + 0.5,
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(first_aid_vox)
+            db_manager.save_intercom_to_db(first_aid_vox)
 
             DB["latest_voice_instruction"] = {
                 "id": str(uuid.uuid4()),
@@ -572,6 +687,21 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
                 "lang": inc.get("lang", "en"),
                 "timestamp": time.time()
             }
+
+            # Record dispatch instruction in communications transcript
+            dispatch_vox = {
+                "id": "VOX-" + str(uuid.uuid4())[:6].upper(),
+                "sender": "hospital",
+                "sender_name": f"AIIMS Trauma Command (Dispatch to {amb['call_sign']})",
+                "audio_base64": "",
+                "duration": 0,
+                "text_note": f"Ambulance {amb['call_sign']} with Driver {amb.get('driver_first_name', amb.get('driver_name'))} dispatched to scene. Target hospital: {hosp['name']}.",
+                "lang": inc.get("lang", "en"),
+                "timestamp": time.time(),
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(dispatch_vox)
+            db_manager.save_intercom_to_db(dispatch_vox)
 
             self.send_json(200, {
                 "success": True,
@@ -714,6 +844,21 @@ class AegisRouter(http.server.SimpleHTTPRequestHandler):
                 "lang": "en",
                 "timestamp": time.time()
             }
+
+            # Record demo scenario in communications transcript
+            demo_vox = {
+                "id": "VOX-" + str(uuid.uuid4())[:6].upper(),
+                "sender": "hospital",
+                "sender_name": "AIIMS Apex Trauma EOC (Demo Simulation)",
+                "audio_base64": "",
+                "duration": 0,
+                "text_note": f"🚨 Code Red Scenario: {cat} - {desc}",
+                "lang": "en",
+                "timestamp": time.time(),
+                "time_str": time.strftime("%H:%M:%S")
+            }
+            DB["intercom_messages"].append(demo_vox)
+            db_manager.save_intercom_to_db(demo_vox)
 
             self.send_json(200, {
                 "success": True,
